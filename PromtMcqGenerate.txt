@@ -9,15 +9,14 @@ Create a high-quality, interview-focused MCQ question bank for the topic details
 ====================================================================
 
 MAIN TOPIC:
-[Profiling and optimization]
+[Transactions and SQL]
 
 SUBTOPICS:
 [
-JFR and async-profiler,
-Heap dumps and thread dumps,
-Latency, throughput, and allocation,
-Benchmarking with JMH,
-Avoiding premature optimization
+ACID properties
+Isolation levels and anomalies
+Locks and optimistic concurrency
+Pagination and batch operations
 ]
 
 OPTIONAL SETTINGS (leave as-is or edit):

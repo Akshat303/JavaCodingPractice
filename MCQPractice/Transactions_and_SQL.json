@@ -1,0 +1,2297 @@
+[
+  {
+    "id": "java-transactions-and-sql-acid-properties-001",
+    "question": "What does the acronym ACID stand for in the context of database transactions?",
+    "options": [
+      "Atomicity, Consistency, Isolation, Durability",
+      "Atomicity, Concurrency, Isolation, Durability",
+      "Availability, Consistency, Isolation, Durability",
+      "Atomicity, Consistency, Integrity, Distribution"
+    ],
+    "answer": 0,
+    "explanation": "ACID stands for Atomicity, Consistency, Isolation, and Durability. Availability and Concurrency are not part of the acronym, which is a common mix-up with the CAP theorem.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-002",
+    "question": "Which statement best describes atomicity?",
+    "options": [
+      "Transactions are executed strictly one after another on the server",
+      "Committed data survives a server crash",
+      "All operations of a transaction take effect together, or none of them do",
+      "Every table satisfies all of its constraints at every instant"
+    ],
+    "answer": 2,
+    "explanation": "Atomicity means a transaction is an indivisible unit of work: either every statement's effect is applied or all of them are undone. Surviving a crash is durability, and serial execution is not required by ACID.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-003",
+    "question": "Which ACID property guarantees that a committed transaction's changes survive a power failure?",
+    "options": ["Atomicity", "Durability", "Isolation", "Consistency"],
+    "answer": 1,
+    "explanation": "Durability guarantees that once a commit is acknowledged, the changes persist even after crashes or restarts, typically through a transaction log on stable storage.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-004",
+    "question": "Which ACID property controls how and when the changes made by one transaction become visible to other concurrent transactions?",
+    "options": ["Durability", "Atomicity", "Consistency", "Isolation"],
+    "answer": 3,
+    "explanation": "Isolation defines how concurrent transactions interfere with each other, including whether uncommitted changes of one transaction can be seen by another.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-005",
+    "question": "What does the 'C' (consistency) in ACID mean?",
+    "options": [
+      "Every replica of the database always holds identical data",
+      "Every read returns the most recently written value",
+      "A transaction takes the database from one valid state to another valid state, respecting its rules and constraints",
+      "All transactions are serialized in a single global order"
+    ],
+    "answer": 2,
+    "explanation": "ACID consistency means a transaction must leave the database satisfying its declared integrity rules (keys, constraints, and so on). It is different from replica consistency, which belongs to distributed-systems discussions.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-006",
+    "question": "Assume Java 17 and the H2 JDBC driver on the classpath. What is printed?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.sql.*;\n\npublic class Example {\n    public static void main(String[] args) throws SQLException {\n        try (Connection c = DriverManager.getConnection(\"jdbc:h2:mem:t6\")) {\n            System.out.println(c.getAutoCommit());\n        }\n    }\n}",
+    "options": [
+      "true",
+      "false",
+      "null",
+      "It throws SQLException because no transaction was started"
+    ],
+    "answer": 0,
+    "explanation": "A new JDBC connection starts in auto-commit mode, so each statement is committed as its own transaction. You must call setAutoCommit(false) to group several statements into one transaction.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-007",
+    "question": "Assume Java 17 and the H2 JDBC driver on the classpath. What is printed?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.sql.*;\n\npublic class Example {\n    public static void main(String[] args) throws SQLException {\n        try (Connection c = DriverManager.getConnection(\"jdbc:h2:mem:t7\");\n             Statement s = c.createStatement()) {\n            s.execute(\"CREATE TABLE acct(id INT PRIMARY KEY, bal INT)\");\n            s.execute(\"INSERT INTO acct VALUES (1, 100)\");\n            c.setAutoCommit(false);\n            s.executeUpdate(\"UPDATE acct SET bal = 50 WHERE id = 1\");\n            c.rollback();\n            ResultSet rs = s.executeQuery(\"SELECT bal FROM acct WHERE id = 1\");\n            rs.next();\n            System.out.println(rs.getInt(1));\n        }\n    }\n}",
+    "options": ["50", "0", "null", "100"],
+    "answer": 3,
+    "explanation": "The insert ran in auto-commit mode and was committed. The update ran inside a manual transaction and was undone by rollback(), so the balance is back to 100.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-008",
+    "question": "Which JDBC call starts a manual (multi-statement) transaction on a Connection?",
+    "options": [
+      "conn.beginTransaction()",
+      "conn.setAutoCommit(false)",
+      "conn.startTx()",
+      "conn.setTransactional(true)"
+    ],
+    "answer": 1,
+    "explanation": "JDBC has no begin method. Turning auto-commit off with setAutoCommit(false) means subsequent statements belong to one transaction until commit() or rollback() is called.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-009",
+    "question": "Which JDBC method makes the changes of the current transaction permanent?",
+    "options": [
+      "conn.save()",
+      "conn.commit()",
+      "conn.flush()",
+      "conn.persist()"
+    ],
+    "answer": 1,
+    "explanation": "Connection.commit() makes all changes since the previous commit or rollback permanent and releases the locks held by the transaction. The other names are not Connection methods.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-010",
+    "question": "Which statement best summarizes atomicity for a developer?",
+    "options": [
+      "Each transaction stays invisible to others until it commits",
+      "A transaction can never violate a unique constraint",
+      "Committed work is always written to disk",
+      "A transaction is an all-or-nothing unit of work"
+    ],
+    "answer": 3,
+    "explanation": "Atomicity is about all-or-nothing execution. Invisibility to others is isolation, constraints relate to consistency, and disk persistence relates to durability.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-011",
+    "question": "A transfer debits account A successfully, then the server crashes before crediting account B. After restart the debit is gone. Which property provides the mechanism that undoes the partial debit?",
+    "options": ["Atomicity", "Durability", "Isolation", "Consistency"],
+    "answer": 0,
+    "explanation": "Atomicity requires an incomplete transaction to leave no effect, so recovery undoes the uncommitted debit. Durability concerns committed work, and isolation concerns visibility between concurrent transactions.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-012",
+    "question": "Trace the pseudocode. Initially A = 100 and B = 50. What are the final values?",
+    "codeLanguage": "pseudocode",
+    "codeFileName": "Pseudocode.txt",
+    "code": "BEGIN\nA = A - 30\nB = B + 30\nIF A < 80 THEN\n    ROLLBACK\nELSE\n    COMMIT\nEND IF",
+    "options": [
+      "A = 70, B = 80",
+      "A = 70, B = 50",
+      "A = 100, B = 50",
+      "A = 100, B = 80"
+    ],
+    "answer": 2,
+    "explanation": "After the updates A is 70, which is less than 80, so ROLLBACK runs. Atomicity restores both values to their state before BEGIN, giving A = 100 and B = 50.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-013",
+    "question": "Which situation is a violation of durability?",
+    "options": [
+      "A transaction is rolled back after an error",
+      "Two transactions read different versions of the same row",
+      "A unique constraint rejects a duplicate insert",
+      "The client received a successful commit, but after a server restart the committed row is missing because the log was never flushed to stable storage"
+    ],
+    "answer": 3,
+    "explanation": "Durability promises that acknowledged commits survive crashes. Losing an acknowledged commit after restart breaks that promise, while rollbacks and constraint rejections are normal behavior.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-014",
+    "question": "Which mechanism do most relational databases use to provide atomicity and durability?",
+    "options": [
+      "Table partitioning",
+      "Write-ahead logging (a transaction log)",
+      "Hash indexing",
+      "Connection pooling"
+    ],
+    "answer": 1,
+    "explanation": "Write-ahead logging records changes in a log before data pages are updated. The log is used to undo uncommitted work (atomicity) and redo committed work (durability) after a crash.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-015",
+    "question": "Assume a pooled connection is reused later. Which statement belongs in the blank so the connection is returned in its default auto-commit mode?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.sql.*;\nimport javax.sql.DataSource;\n\npublic class Example {\n    static void work(Connection c) throws SQLException { }\n\n    static void run(DataSource ds) throws SQLException {\n        Connection conn = ds.getConnection();\n        try {\n            conn.setAutoCommit(false);\n            work(conn);\n            conn.commit();\n        } catch (SQLException e) {\n            conn.rollback();\n            throw e;\n        } finally {\n            ____;\n            conn.close();\n        }\n    }\n\n    public static void main(String[] args) { }\n}",
+    "options": [
+      "conn.commit()",
+      "conn.setReadOnly(true)",
+      "conn.setAutoCommit(true)",
+      "conn.rollback()"
+    ],
+    "answer": 2,
+    "explanation": "Pooled connections are reused, so the auto-commit flag set for the transaction should be restored before close. Calling commit or rollback again in finally would be redundant and could hide the real outcome, and read-only is unrelated.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-016",
+    "question": "The method transfer is meant to be atomic, yet the debit can be committed while the credit fails. What is the cause?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.sql.*;\nimport javax.sql.DataSource;\n\npublic class Example {\n    static void debit(Connection c) throws SQLException { }\n    static void credit(Connection c) throws SQLException { }\n\n    static void transfer(DataSource ds) throws SQLException {\n        try (Connection a = ds.getConnection();\n             Connection b = ds.getConnection()) {\n            a.setAutoCommit(false);\n            b.setAutoCommit(false);\n            debit(a);\n            credit(b);\n            a.commit();\n            b.commit();\n        }\n    }\n\n    public static void main(String[] args) {\n        System.out.println(\"defined\");\n    }\n}",
+    "options": [
+      "The debit and credit run in separate transactions on separate connections, so one can commit while the other fails",
+      "setAutoCommit(false) cannot be used on connections taken from a DataSource",
+      "commit() must be called before the updates, not after",
+      "try-with-resources rolls back everything after commit"
+    ],
+    "answer": 0,
+    "explanation": "Each Connection has its own transaction. If a.commit() succeeds and b.commit() fails, the data is partially applied. Both updates must use the same connection (or a distributed transaction).",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-017",
+    "question": "In MySQL with InnoDB, a developer runs CREATE TABLE while a transaction with pending updates is open. What typically happens?",
+    "options": [
+      "The DDL is undone if the transaction later rolls back",
+      "The DDL waits until the transaction commits",
+      "The pending transaction is implicitly committed before the DDL runs",
+      "The DDL always throws an SQLException"
+    ],
+    "answer": 2,
+    "explanation": "In MySQL most DDL statements cause an implicit commit, so earlier pending changes become permanent and cannot be rolled back. This is a classic trap when mixing DDL and DML in one transaction.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-018",
+    "question": "Which statement about the 'C' in ACID is most accurate?",
+    "options": [
+      "The database enforces declared constraints, but business rules not expressed as constraints must be preserved by correct application logic",
+      "The database automatically enforces every business rule without being told about it",
+      "Consistency means all replicas return identical results",
+      "Consistency is guaranteed only if isolation is serializable"
+    ],
+    "answer": 0,
+    "explanation": "The database can only enforce rules it knows about, such as keys, foreign keys, and checks. The application must ensure its transactions preserve any other invariants.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-019",
+    "question": "Which pairing of an ACID property with the problem it prevents is correct?",
+    "options": [
+      "Durability - dirty reads",
+      "Atomicity - lost updates",
+      "Consistency - crashes losing committed data",
+      "Isolation - interference between concurrent transactions"
+    ],
+    "answer": 3,
+    "explanation": "Isolation prevents concurrent transactions from interfering with each other. Atomicity prevents partial execution, and durability prevents loss of committed data after failure.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-020",
+    "question": "This in-memory code mimics an undo log. What is printed?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\n\npublic class Example {\n    static Map<String, Integer> db = new HashMap<>();\n\n    public static void main(String[] args) {\n        db.put(\"A\", 100);\n        Map<String, Integer> undo = new HashMap<>(db);\n        db.put(\"A\", 70);\n        db.put(\"B\", 30);\n        boolean failed = db.get(\"B\") > 20;\n        if (failed) {\n            db.clear();\n            db.putAll(undo);\n        }\n        System.out.println(db);\n    }\n}",
+    "options": ["{A=70, B=30}", "{A=100}", "{A=100, B=30}", "{}"],
+    "answer": 1,
+    "explanation": "The snapshot taken before the changes contains only A=100. Since B is 30 (greater than 20), the failure branch clears the map and restores the snapshot, so only {A=100} remains.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-021",
+    "question": "Which SQL statement undoes the uncommitted changes of the current transaction?",
+    "options": ["UNDO", "ROLLBACK", "DELETE", "TRUNCATE"],
+    "answer": 1,
+    "explanation": "ROLLBACK discards all uncommitted changes of the current transaction. DELETE and TRUNCATE are data-modifying statements, and UNDO is not standard SQL.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-022",
+    "question": "What does a SAVEPOINT do inside a transaction?",
+    "options": [
+      "Commits the work done so far",
+      "Creates a backup copy of the whole database",
+      "Opens a new independent connection",
+      "Marks a point that can be rolled back to without undoing earlier work in the transaction"
+    ],
+    "answer": 3,
+    "explanation": "A savepoint lets you partially roll back to a marked point while keeping earlier changes of the same transaction. The transaction itself is still not committed.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-023",
+    "question": "Assume Java 17 and the H2 driver on the classpath. What is printed?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.sql.*;\n\npublic class Example {\n    public static void main(String[] args) throws SQLException {\n        try (Connection c = DriverManager.getConnection(\"jdbc:h2:mem:t23\");\n             Statement s = c.createStatement()) {\n            s.execute(\"CREATE TABLE t(id INT)\");\n            c.setAutoCommit(false);\n            s.executeUpdate(\"INSERT INTO t VALUES (1)\");\n            Savepoint sp = c.setSavepoint();\n            s.executeUpdate(\"INSERT INTO t VALUES (2)\");\n            c.rollback(sp);\n            c.commit();\n            ResultSet rs = s.executeQuery(\"SELECT COUNT(*) FROM t\");\n            rs.next();\n            System.out.println(rs.getInt(1));\n        }\n    }\n}",
+    "options": ["1", "2", "0", "It throws SQLException"],
+    "answer": 0,
+    "explanation": "rollback(sp) undoes only the second insert, which happened after the savepoint. The first insert stays in the transaction and is made permanent by commit(), so the count is 1.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-024",
+    "question": "Which statement about how durability is typically achieved is correct?",
+    "options": [
+      "Committed data pages are always written to the table file before the commit returns",
+      "The commit is acknowledged before any data is recorded anywhere",
+      "The transaction log is forced to stable storage before the commit is acknowledged",
+      "Durability is provided by keeping a copy in the connection pool"
+    ],
+    "answer": 2,
+    "explanation": "Databases usually flush the log record of the commit to stable storage before acknowledging it. Data pages can be written later because the log can be replayed after a crash.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-025",
+    "question": "A transfer would make an account balance negative, and the table has CHECK (balance >= 0). The database rejects the statement. Which ACID property is primarily demonstrated?",
+    "options": [
+      "Consistency, because the constraint prevents an invalid state",
+      "Durability, because the balance is stored on disk",
+      "Isolation, because other transactions are blocked",
+      "Atomicity, because the debit is partially applied"
+    ],
+    "answer": 0,
+    "explanation": "Consistency means integrity rules must hold after a transaction. The CHECK constraint stops a change that would produce an invalid database state.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-026",
+    "question": "With Spring's @Transactional and default settings, which kind of exception normally causes the transaction to roll back?",
+    "options": [
+      "Any checked exception such as IOException",
+      "Only SQLException",
+      "Unchecked exceptions (RuntimeException and Error)",
+      "None; rollback must always be requested explicitly"
+    ],
+    "answer": 2,
+    "explanation": "By default Spring rolls back on RuntimeException and Error but not on checked exceptions. To roll back on a checked exception you must configure rollbackFor.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-027",
+    "question": "Assume Java 17 and the H2 driver on the classpath. The default auto-commit mode is unchanged. What is printed?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.sql.*;\n\npublic class Example {\n    public static void main(String[] args) throws SQLException {\n        try (Connection c = DriverManager.getConnection(\"jdbc:h2:mem:t27\");\n             Statement s = c.createStatement()) {\n            s.execute(\"CREATE TABLE acct(id INT PRIMARY KEY, bal INT)\");\n            s.execute(\"INSERT INTO acct VALUES (1, 100)\");\n            s.execute(\"INSERT INTO acct VALUES (2, 100)\");\n            try {\n                s.executeUpdate(\"UPDATE acct SET bal = bal - 50 WHERE id = 1\");\n                s.executeUpdate(\"UPDATE acct SET bal = bal + 50 WHERE idx = 2\");\n            } catch (SQLException e) {\n                System.out.print(\"error \");\n            }\n            ResultSet rs = s.executeQuery(\"SELECT bal FROM acct WHERE id = 1\");\n            rs.next();\n            System.out.println(rs.getInt(1));\n        }\n    }\n}",
+    "options": ["error 100", "error 50", "50", "error 150"],
+    "answer": 1,
+    "explanation": "In auto-commit mode each statement is its own transaction. The first update was already committed when the second one failed on the unknown column idx, so the balance stays 50 and error is printed first.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-028",
+    "question": "Trace the pseudocode of crash recovery. Initially X = 1 and Y = 1. After recovery, what are X and Y? Convention: recovery redoes committed transactions and undoes uncommitted ones.",
+    "codeLanguage": "pseudocode",
+    "codeFileName": "Pseudocode.txt",
+    "code": "LOG:\n1. T1 BEGIN\n2. T1 SET X = 5\n3. T1 COMMIT\n4. T2 BEGIN\n5. T2 SET Y = 9\n-- crash happens here --",
+    "options": ["X = 1, Y = 1", "X = 5, Y = 9", "X = 1, Y = 9", "X = 5, Y = 1"],
+    "answer": 3,
+    "explanation": "T1 committed, so its change is redone (X = 5). T2 never committed, so its change is undone (Y stays 1). This is atomicity and durability working together.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-029",
+    "question": "A database crashes right after acknowledging a commit, before the modified data pages were written to the table files. Why is the committed data still not lost?",
+    "options": [
+      "Commit copies the entire table into a backup file first",
+      "The operating system guarantees every page write is instantaneous",
+      "The connection pool keeps a copy of all committed rows",
+      "The commit record and changes are already in the flushed log and are replayed (redo) during recovery"
+    ],
+    "answer": 3,
+    "explanation": "With write-ahead logging, the log is forced to stable storage at commit time. During restart the database redoes logged changes of committed transactions, so data pages need not have been written yet.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-030",
+    "question": "Which protocol is used by XA/JTA to make a transaction spanning two databases atomic?",
+    "options": [
+      "Optimistic locking",
+      "Two-phase commit",
+      "Snapshot isolation",
+      "Write-behind caching"
+    ],
+    "answer": 1,
+    "explanation": "Two-phase commit has a prepare phase in which every participant votes, followed by a commit phase in which all commit or all abort. This provides atomicity across multiple resources.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-031",
+    "question": "Assume debit performs an UPDATE and credit throws SQLException after the debit succeeded. Which statement describes the defect in transfer?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.sql.*;\n\npublic class Example {\n    static void debit(Connection c) throws SQLException {\n        System.out.println(\"debit done\");\n    }\n\n    static void credit(Connection c) throws SQLException {\n        throw new SQLException(\"credit failed\");\n    }\n\n    static void transfer(Connection c) throws SQLException {\n        c.setAutoCommit(false);\n        try {\n            debit(c);\n            credit(c);\n        } catch (SQLException e) {\n            System.out.println(\"failed\");\n        }\n        c.commit();\n    }\n\n    public static void main(String[] args) throws SQLException {\n        try (Connection c = DriverManager.getConnection(\"jdbc:h2:mem:t31\")) {\n            transfer(c);\n        }\n    }\n}",
+    "options": [
+      "setAutoCommit(false) must be placed inside the try block",
+      "The catch block must call c.close() before commit",
+      "The failure is swallowed and commit() still runs, so the debit is permanently committed without the credit",
+      "commit() throws automatically because an exception occurred earlier"
+    ],
+    "answer": 2,
+    "explanation": "The catch block only prints a message and then execution continues to commit(). That commits the debit alone, breaking atomicity. The catch block should call rollback() and rethrow or return.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-032",
+    "question": "Which of the following is NOT one of the ACID properties?",
+    "options": ["Availability", "Isolation", "Durability", "Atomicity"],
+    "answer": 0,
+    "explanation": "ACID consists of atomicity, consistency, isolation, and durability. Availability is a term from distributed-systems discussions such as the CAP theorem.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-033",
+    "question": "In JDBC auto-commit mode, what constitutes one transaction?",
+    "options": [
+      "All statements executed on the connection until it is closed",
+      "Each individual SQL statement, which is committed as soon as it completes",
+      "All statements executed within one second",
+      "All statements executed by one Statement object"
+    ],
+    "answer": 1,
+    "explanation": "With auto-commit enabled, the driver commits after each statement finishes. Grouping several statements into one atomic unit requires turning auto-commit off.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-034",
+    "question": "A parent row is referenced by child rows through a foreign key without cascade. What happens when DELETE is run on that parent row?",
+    "options": [
+      "The parent is deleted and the child rows become orphans",
+      "The parent and all children are deleted silently",
+      "The parent is deleted after waiting for the children to be removed",
+      "The statement fails with a constraint violation and the database stays in a valid state"
+    ],
+    "answer": 3,
+    "explanation": "The foreign-key constraint protects consistency. The database rejects the delete rather than allow orphaned references.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-035",
+    "question": "Which statement completes the code so that only the optional audit insert is undone while earlier work stays in the transaction?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.sql.*;\n\npublic class Example {\n    static void insertAudit(Connection conn) throws SQLException { }\n\n    static void save(Connection conn) throws SQLException {\n        conn.setAutoCommit(false);\n        Savepoint sp = conn.setSavepoint(\"audit\");\n        try {\n            insertAudit(conn);\n        } catch (SQLException e) {\n            ____;\n        }\n        conn.commit();\n    }\n\n    public static void main(String[] args) { }\n}",
+    "options": [
+      "conn.rollback()",
+      "conn.releaseSavepoint(sp)",
+      "conn.rollback(sp)",
+      "conn.setAutoCommit(true)"
+    ],
+    "answer": 2,
+    "explanation": "rollback(sp) undoes only the work done after the savepoint. A plain rollback() would undo the whole transaction, releaseSavepoint only discards the marker without undoing anything, and setAutoCommit(true) would commit the transaction.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-036",
+    "question": "Rolling back an unfinished transaction is provided mainly by ____, while committed data surviving a restart is provided mainly by ____.",
+    "options": [
+      "atomicity; durability",
+      "durability; atomicity",
+      "isolation; consistency",
+      "consistency; isolation"
+    ],
+    "answer": 0,
+    "explanation": "Atomicity ensures unfinished work leaves no trace, and durability ensures committed work persists across restarts.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-037",
+    "question": "In PostgreSQL, a statement fails inside an explicit transaction. The application catches the exception and runs another statement on the same connection without rolling back to a savepoint. What happens?",
+    "options": [
+      "Later statements are rejected with an error until the transaction is rolled back (or rolled back to a savepoint)",
+      "Only the failed statement is undone and later statements proceed normally",
+      "The earlier work is committed automatically",
+      "The failed statement is retried automatically"
+    ],
+    "answer": 0,
+    "explanation": "PostgreSQL marks the transaction as aborted after an error and refuses further commands until a rollback. Databases differ here: some, such as H2 or MySQL, undo only the failing statement, so portable code should roll back or use savepoints explicitly.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-038",
+    "question": "Which implementation performs a transfer atomically on a single connection c?",
+    "options": [
+      "debit(c); credit(c); // auto-commit left at its default",
+      "c.setAutoCommit(false); debit(c); c.commit(); credit(c); c.commit();",
+      "c.setAutoCommit(false); try { debit(c); credit(c); c.commit(); } catch (SQLException e) { c.rollback(); throw e; }",
+      "c.setAutoCommit(true); try { debit(c); credit(c); } catch (SQLException e) { c.rollback(); }"
+    ],
+    "answer": 2,
+    "explanation": "Atomicity requires one transaction around both operations, one commit at the end, and a rollback on failure. Auto-commit would commit each step separately, and committing between debit and credit splits the work into two transactions.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-039",
+    "question": "Trace the pseudocode. MOD means remainder. How many rows are permanently stored after it finishes?",
+    "codeLanguage": "pseudocode",
+    "codeFileName": "Pseudocode.txt",
+    "code": "FOR i FROM 1 TO 5\n    INSERT row i\n    IF i == 3 THEN\n        ROLLBACK\n        STOP\n    END IF\n    IF i MOD 2 == 0 THEN\n        COMMIT\n    END IF\nEND FOR",
+    "options": ["0", "1", "3", "2"],
+    "answer": 3,
+    "explanation": "Rows 1 and 2 are committed when i = 2. Row 3 is inserted and then rolled back, and the loop stops, so only two rows remain.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-040",
+    "question": "According to the JDBC API, what happens if Connection.close() is called while a transaction is active and neither commit nor rollback was called?",
+    "options": [
+      "The transaction is always committed",
+      "The result is implementation-defined, so code should explicitly commit or roll back first",
+      "The transaction is always rolled back",
+      "An IllegalStateException is always thrown"
+    ],
+    "answer": 1,
+    "explanation": "The JDBC documentation says the outcome is implementation-defined. Some drivers commit, others roll back, so portable code must end the transaction explicitly.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-041",
+    "question": "A database is configured to acknowledge commits before the log is flushed to disk. Which ACID property is weakened?",
+    "options": ["Atomicity", "Consistency", "Isolation", "Durability"],
+    "answer": 3,
+    "explanation": "If a commit is acknowledged before its log record reaches stable storage, a crash can lose a transaction the client believes is committed. That breaks durability, although the database stays internally consistent.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-042",
+    "question": "Which SQL statement explicitly begins a transaction in standard SQL?",
+    "options": [
+      "OPEN TRANSACTION",
+      "START TRANSACTION",
+      "CREATE TRANSACTION",
+      "LOCK TRANSACTION"
+    ],
+    "answer": 1,
+    "explanation": "START TRANSACTION is the standard form, and many databases also accept BEGIN. The other statements do not exist.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-043",
+    "question": "What is printed when the program is run with no command-line arguments?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "public class Example {\n    static class Tx implements AutoCloseable {\n        boolean committed;\n\n        void commit() {\n            committed = true;\n            System.out.print(\"commit \");\n        }\n\n        @Override\n        public void close() {\n            System.out.print(committed ? \"closed \" : \"rollback \");\n        }\n    }\n\n    public static void main(String[] args) {\n        try (Tx t = new Tx()) {\n            System.out.print(\"work \");\n            if (args.length == 0) throw new IllegalStateException();\n            t.commit();\n        } catch (IllegalStateException e) {\n            System.out.print(\"caught\");\n        }\n    }\n}",
+    "options": [
+      "work rollback caught",
+      "work caught rollback",
+      "work commit closed caught",
+      "work rollback"
+    ],
+    "answer": 0,
+    "explanation": "The exception is thrown before commit(). try-with-resources closes the resource before the catch block runs, so close() prints rollback and then the catch prints caught.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-044",
+    "question": "Which situation is a violation of atomicity?",
+    "options": [
+      "Transaction A's update is invisible to others until it commits",
+      "After a restart the log is replayed to restore committed work",
+      "Only the first two of three statements of a failed transaction remain applied",
+      "A unique key rejects a duplicate insert"
+    ],
+    "answer": 2,
+    "explanation": "Atomicity requires all-or-nothing behavior. If a failed transaction leaves some of its statements applied, it was executed only partially.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-045",
+    "question": "Why is it recommended to keep transactions short?",
+    "options": [
+      "Because the transaction log can hold only one entry",
+      "Because atomicity only works for transactions under one second",
+      "Because long transactions hold locks and resources longer, increasing contention and the cost of rollback",
+      "Because durability is lost for transactions that exceed the timeout"
+    ],
+    "answer": 2,
+    "explanation": "Locks and other resources stay held until commit or rollback, so long transactions block others and make failures more expensive. ACID properties themselves do not depend on duration.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-046",
+    "question": "Assume Java 17 and the H2 driver, which undoes only the failing statement on a constraint error. What is printed?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.sql.*;\n\npublic class Example {\n    public static void main(String[] args) throws SQLException {\n        try (Connection c = DriverManager.getConnection(\"jdbc:h2:mem:t46\");\n             Statement s = c.createStatement()) {\n            s.execute(\"CREATE TABLE t(id INT PRIMARY KEY)\");\n            c.setAutoCommit(false);\n            s.executeUpdate(\"INSERT INTO t VALUES (1)\");\n            try {\n                s.executeUpdate(\"INSERT INTO t VALUES (1)\");\n            } catch (SQLException e) {\n                System.out.print(\"dup \");\n            }\n            c.commit();\n            ResultSet rs = s.executeQuery(\"SELECT COUNT(*) FROM t\");\n            rs.next();\n            System.out.println(rs.getInt(1));\n        }\n    }\n}",
+    "options": ["dup 1", "dup 0", "dup 2", "1"],
+    "answer": 0,
+    "explanation": "The duplicate insert violates the primary key and is rejected, which prints dup. In H2 only that statement is undone, so the first insert is still part of the transaction and is committed, giving a count of 1.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-047",
+    "question": "Which statement about ACID and concurrency is correct?",
+    "options": [
+      "ACID requires that the database executes only one transaction at a time",
+      "Transactions may run concurrently, and isolation defines how much they may interfere according to the chosen isolation level",
+      "ACID applies only to write-only transactions",
+      "ACID says nothing about how concurrent transactions behave"
+    ],
+    "answer": 1,
+    "explanation": "Databases run transactions concurrently for performance. The isolation property, with its configurable levels, controls the visible effects of that concurrency; strict one-at-a-time execution is not required.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-048",
+    "question": "Which Jakarta/Java EE API is used to demarcate a global transaction programmatically across multiple transactional resources?",
+    "options": [
+      "JNDI lookup",
+      "JAXP",
+      "java.util.concurrent.locks",
+      "JTA UserTransaction"
+    ],
+    "answer": 3,
+    "explanation": "The Java Transaction API (JTA) provides UserTransaction with begin, commit, and rollback for global transactions, usually coordinated with XA resources.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-049",
+    "question": "A MySQL table was created with the MyISAM storage engine. What happens to changes made to it when ROLLBACK is issued?",
+    "options": [
+      "The changes are not undone because the engine does not support transactions",
+      "The changes are undone as for any other table",
+      "The changes are undone only if the table has a primary key",
+      "The server throws an error and shuts down the connection"
+    ],
+    "answer": 0,
+    "explanation": "Atomicity depends on the storage engine. MyISAM is non-transactional, so its changes are applied immediately and ROLLBACK cannot undo them, unlike InnoDB tables.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-050",
+    "question": "After conn.commit() succeeds, the code calls conn.rollback(). What happens to the data that was just committed?",
+    "options": [
+      "It is undone",
+      "It is undone only if the table has no index",
+      "An SQLException is always thrown and the data is deleted",
+      "It remains committed; rollback only affects work done since that commit"
+    ],
+    "answer": 3,
+    "explanation": "Commit makes the changes permanent. A later rollback only discards uncommitted work performed after the commit.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-051",
+    "question": "Assume Java 17 and the H2 driver. Connection b reads with its default settings. What is printed?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.sql.*;\n\npublic class Example {\n    public static void main(String[] args) throws SQLException {\n        String url = \"jdbc:h2:mem:t51\";\n        try (Connection a = DriverManager.getConnection(url);\n             Connection b = DriverManager.getConnection(url)) {\n            try (Statement s = a.createStatement()) {\n                s.execute(\"CREATE TABLE t(id INT)\");\n                a.setAutoCommit(false);\n                s.executeUpdate(\"INSERT INTO t VALUES (1)\");\n                a.setAutoCommit(true);\n            }\n            try (Statement s = b.createStatement();\n                 ResultSet rs = s.executeQuery(\"SELECT COUNT(*) FROM t\")) {\n                rs.next();\n                System.out.println(rs.getInt(1));\n            }\n        }\n    }\n}",
+    "options": ["0", "1", "2", "It throws SQLException"],
+    "answer": 1,
+    "explanation": "The JDBC specification says that changing auto-commit during an active transaction commits that transaction. The insert is therefore committed and visible to the other connection, so the count is 1.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-052",
+    "question": "Which rule should a developer remember when writing manual JDBC transactions?",
+    "options": [
+      "Calling setAutoCommit(false) is enough; the driver commits automatically on close",
+      "Always commit in the catch block so partial work is saved",
+      "After setAutoCommit(false), commit on success, roll back on failure, and restore the connection state before releasing it",
+      "Use a separate connection for every statement to guarantee atomicity"
+    ],
+    "answer": 2,
+    "explanation": "Manual transactions need an explicit commit on success and an explicit rollback on failure, and the connection should be restored before it goes back to a pool. Relying on close() is implementation-defined.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-053",
+    "question": "In Spring, an outer transactional method calls an inner method annotated with REQUIRES_NEW (through a proper proxy). The inner method completes and commits, then the outer transaction rolls back. What is the state of the inner method's changes?",
+    "options": [
+      "They are rolled back too, since atomicity covers the whole call stack",
+      "They are rolled back only if both use the same DataSource",
+      "They are suspended until the outer transaction ends and then discarded",
+      "They stay committed because the inner method ran in its own independent transaction"
+    ],
+    "answer": 3,
+    "explanation": "REQUIRES_NEW suspends the outer transaction and starts a new, independent one. Once the inner transaction commits, a later outer rollback cannot undo it.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-054",
+    "question": "Which design decision is sound?",
+    "options": [
+      "Use ACID transactions for a bank ledger; a relaxed model may be acceptable for approximate page-view counters",
+      "Use eventual consistency for the bank ledger because it is faster, and ACID for page-view counters",
+      "Avoid transactions everywhere because they always reduce correctness",
+      "Use ACID only for read-only queries"
+    ],
+    "answer": 0,
+    "explanation": "Financial ledgers need strict guarantees, while loss or lag in a statistics counter is usually tolerable. Choosing guarantees by business need is the interview-relevant trade-off.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-055",
+    "question": "Which statement completes the catch block so the failed transaction is safely undone?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.sql.*;\n\npublic class Example {\n    static void work(Connection c) throws SQLException { }\n\n    static void run(Connection conn) throws SQLException {\n        conn.setAutoCommit(false);\n        try {\n            work(conn);\n            conn.commit();\n        } catch (SQLException e) {\n            try {\n                ____;\n            } catch (SQLException ex) {\n                e.addSuppressed(ex);\n            }\n            throw e;\n        }\n    }\n\n    public static void main(String[] args) { }\n}",
+    "options": [
+      "conn.commit()",
+      "conn.setAutoCommit(true)",
+      "conn.rollback()",
+      "conn.clearWarnings()"
+    ],
+    "answer": 2,
+    "explanation": "rollback() discards the failed transaction. setAutoCommit(true) is a trap because switching to auto-commit during a transaction commits it.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-056",
+    "question": "Trace the two-phase commit pseudocode. What is the final state of P1's changes?",
+    "codeLanguage": "pseudocode",
+    "codeFileName": "Pseudocode.txt",
+    "code": "votes = [P1: YES, P2: NO]\nIF all votes are YES THEN\n    decision = COMMIT\nELSE\n    decision = ABORT\nEND IF\nSEND decision TO all participants",
+    "options": [
+      "Committed",
+      "Rolled back because the decision is ABORT",
+      "In doubt forever",
+      "Committed after P2 retries automatically"
+    ],
+    "answer": 1,
+    "explanation": "Two-phase commit commits only if every participant votes YES. P2 voted NO, so the decision is ABORT and P1 also rolls back, preserving atomicity across participants.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-057",
+    "question": "What happens when this code is compiled with Java 17?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.sql.*;\n\npublic class Example {\n    static void save(Connection c) {\n        c.commit();\n    }\n\n    public static void main(String[] args) {\n        System.out.println(\"start\");\n    }\n}",
+    "options": [
+      "It compiles and runs; SQLException is wrapped at runtime",
+      "Compile-time error: unreported checked exception SQLException",
+      "Runtime IllegalStateException because auto-commit is on",
+      "It compiles with a warning only"
+    ],
+    "answer": 1,
+    "explanation": "Connection.commit() declares the checked exception SQLException. The method save neither catches nor declares it, so compilation fails with an unreported exception error.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-058",
+    "question": "What does the JDBC API contract say about calling Connection.rollback() while the connection is in auto-commit mode?",
+    "options": [
+      "It silently rolls back the last statement",
+      "It rolls back everything since the connection was opened",
+      "It throws SQLException, because there is no open transaction to roll back",
+      "It switches auto-commit off and then rolls back"
+    ],
+    "answer": 2,
+    "explanation": "The JDBC documentation states that rollback throws SQLException when the connection is in auto-commit mode. Some drivers are lenient, but portable code should disable auto-commit first.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-059",
+    "question": "A primary database acknowledges a commit and then crashes. A replica fed by asynchronous replication is promoted to primary. What can happen?",
+    "options": [
+      "The commit was durable on the old primary's storage, but the promoted replica may lack the transaction, so data can appear lost after failover",
+      "Durability guarantees that every replica always has the transaction before acknowledgment",
+      "Atomicity guarantees the replica applies the transaction before failover",
+      "Isolation forces the replica to roll the transaction forward"
+    ],
+    "answer": 0,
+    "explanation": "Durability is defined relative to the node that acknowledged the commit. With asynchronous replication, a replica can lag behind, so failover may lose recent transactions unless synchronous replication is used.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-acid-properties-060",
+    "question": "Which statement best summarizes how the ACID properties work together in a funds transfer?",
+    "options": [
+      "Atomicity hides intermediate state, isolation keeps the total balance valid, consistency undoes failed work, durability makes transactions run sequentially",
+      "Atomicity keeps replicas identical, consistency flushes the log, isolation survives crashes, durability enforces constraints",
+      "Atomicity makes the transfer all-or-nothing, consistency keeps rules satisfied, isolation prevents interference from other transactions, and durability preserves the committed result after a crash",
+      "Atomicity and durability are the same, and isolation and consistency are the same"
+    ],
+    "answer": 3,
+    "explanation": "Atomicity makes the debit and credit all-or-nothing, consistency keeps constraints and invariants valid, isolation shields the transfer from concurrent interference, and durability keeps the committed result after a crash.",
+    "subtopic": "ACID properties"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-001",
+    "question": "What is a dirty read?",
+    "options": [
+      "Reading data written by another transaction that has not yet committed",
+      "Reading the same row twice in one transaction and getting different committed values",
+      "Seeing new rows appear when a range query is repeated",
+      "Losing an update because another transaction overwrote it"
+    ],
+    "answer": 0,
+    "explanation": "A dirty read happens when a transaction sees uncommitted changes of another transaction. If that other transaction rolls back, the reader has used data that never officially existed.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-002",
+    "question": "Which list contains the four isolation levels defined by the SQL standard?",
+    "options": [
+      "Read Only, Read Write, Serializable, Snapshot",
+      "Read Uncommitted, Read Committed, Repeatable Read, Serializable",
+      "Read Uncommitted, Read Committed, Snapshot, Serializable",
+      "Dirty, Clean, Repeatable, Serial"
+    ],
+    "answer": 1,
+    "explanation": "The SQL standard defines Read Uncommitted, Read Committed, Repeatable Read, and Serializable. Snapshot isolation is a vendor implementation technique, not one of the four standard names.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-003",
+    "question": "What is a non-repeatable read?",
+    "options": [
+      "Reading uncommitted data of another transaction",
+      "Seeing additional rows when a range query is repeated",
+      "Reading the same row twice in one transaction and getting different committed values",
+      "Two transactions overwriting each other's updates"
+    ],
+    "answer": 2,
+    "explanation": "A non-repeatable read occurs when another transaction commits a change to a row between two reads of that row in the same transaction, so the second read returns a different value.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-004",
+    "question": "What is a phantom read?",
+    "options": [
+      "Reading the same row twice and seeing a changed value",
+      "Reading an uncommitted value that is later rolled back",
+      "Overwriting another transaction's update without noticing",
+      "Re-running a range query and getting a different set of rows because another transaction committed inserts or deletes"
+    ],
+    "answer": 3,
+    "explanation": "A phantom is about the set of rows matching a predicate changing between two executions of the same query. Existing rows keep their values, but rows appear or disappear.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-005",
+    "question": "What is printed?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.sql.Connection;\n\npublic class Example {\n    public static void main(String[] args) {\n        System.out.println(Connection.TRANSACTION_SERIALIZABLE);\n    }\n}",
+    "options": ["8", "4", "16", "3"],
+    "answer": 0,
+    "explanation": "The JDBC constants are TRANSACTION_NONE = 0, READ_UNCOMMITTED = 1, READ_COMMITTED = 2, REPEATABLE_READ = 4, and SERIALIZABLE = 8.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-006",
+    "question": "What is printed?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.sql.Connection;\n\npublic class Example {\n    public static void main(String[] args) {\n        System.out.println(Connection.TRANSACTION_READ_COMMITTED);\n    }\n}",
+    "options": ["1", "4", "2", "3"],
+    "answer": 2,
+    "explanation": "The JDBC isolation constants are not sequential: READ_UNCOMMITTED is 1, READ_COMMITTED is 2, REPEATABLE_READ is 4, and SERIALIZABLE is 8.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-007",
+    "question": "According to the SQL standard, which isolation level permits dirty reads?",
+    "options": [
+      "Read Committed",
+      "Read Uncommitted",
+      "Repeatable Read",
+      "Serializable"
+    ],
+    "answer": 1,
+    "explanation": "Read Uncommitted is the only standard level that allows a transaction to see uncommitted changes of others. Every stronger level prevents dirty reads.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-008",
+    "question": "According to the SQL standard, which anomalies can still occur at the Read Committed level?",
+    "options": [
+      "Dirty reads and phantom reads only",
+      "Dirty reads only",
+      "None of the standard anomalies",
+      "Non-repeatable reads and phantom reads"
+    ],
+    "answer": 3,
+    "explanation": "Read Committed prevents dirty reads, but a row can change between two reads and new rows can appear, so non-repeatable reads and phantoms remain possible.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-009",
+    "question": "According to the SQL standard, which anomaly may still occur at the Repeatable Read level?",
+    "options": [
+      "Dirty reads",
+      "Non-repeatable reads",
+      "Phantom reads",
+      "Dirty writes"
+    ],
+    "answer": 2,
+    "explanation": "The standard permits phantoms at Repeatable Read. Some products, such as PostgreSQL and InnoDB, prevent most phantoms at this level anyway, which is a version of the vendor-difference trap.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-010",
+    "question": "Which isolation level guarantees that none of the three standard anomalies (dirty read, non-repeatable read, phantom read) can occur?",
+    "options": [
+      "Serializable",
+      "Repeatable Read",
+      "Read Committed",
+      "Read Uncommitted"
+    ],
+    "answer": 0,
+    "explanation": "Serializable is the strictest standard level and prevents all three anomalies by making the outcome equivalent to some serial execution.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-011",
+    "question": "Trace the pseudocode at the READ UNCOMMITTED level with x = 1 initially. What does PRINT output?",
+    "codeLanguage": "pseudocode",
+    "codeFileName": "Pseudocode.txt",
+    "code": "T1: SET x = 5            -- not committed yet\nT2: r = READ x\nT1: ROLLBACK\nT2: s = READ x\nT2: PRINT r, s",
+    "options": ["1 1", "5 5", "1 5", "5 1"],
+    "answer": 3,
+    "explanation": "T2 first reads T1's uncommitted value 5 (a dirty read). After T1 rolls back, x is 1 again, so T2 prints 5 1.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-012",
+    "question": "Trace the pseudocode at the READ COMMITTED level with x = 10 initially. What is printed?",
+    "codeLanguage": "pseudocode",
+    "codeFileName": "Pseudocode.txt",
+    "code": "T1: a = READ x\nT2: SET x = x + 5\nT2: COMMIT\nT1: b = READ x\nT1: PRINT a + b",
+    "options": ["20", "25", "30", "15"],
+    "answer": 1,
+    "explanation": "T1 reads 10 first. Because T2 committed in between, Read Committed lets T1 see 15 on the second read, so the sum is 25. This is a non-repeatable read.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-013",
+    "question": "Which description matches a lost update?",
+    "options": [
+      "Two transactions read the same value, each writes a result based on it, and one write silently overwrites the other",
+      "A transaction reads data that was later rolled back",
+      "A query sees rows inserted by another transaction on re-execution",
+      "A committed transaction disappears after a server crash"
+    ],
+    "answer": 0,
+    "explanation": "In a lost update both transactions perform read-modify-write on the same data and the later write erases the effect of the earlier one. Reading rolled-back data is a dirty read, and losing committed data after a crash is a durability failure.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-014",
+    "question": "Which description matches write skew?",
+    "options": [
+      "Two transactions write the same row and one write is lost",
+      "A transaction reads uncommitted data",
+      "Two transactions read overlapping data, then update different rows based on what they read, and together they break an invariant",
+      "A transaction reads one row twice and sees different values"
+    ],
+    "answer": 2,
+    "explanation": "Write skew needs no write-write conflict on a single row, because the transactions modify different rows. Each decision was valid on its own snapshot, but the combined result violates a rule such as at least one doctor must be on call.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-015",
+    "question": "What is the default isolation level of MySQL with the InnoDB engine?",
+    "options": [
+      "Read Uncommitted",
+      "Repeatable Read",
+      "Read Committed",
+      "Serializable"
+    ],
+    "answer": 1,
+    "explanation": "InnoDB defaults to Repeatable Read, whereas PostgreSQL and Oracle default to Read Committed. Knowing these defaults is a common interview point.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-016",
+    "question": "What happens when a transaction requests READ UNCOMMITTED in PostgreSQL?",
+    "options": [
+      "Dirty reads are permitted exactly like in the standard",
+      "The request is rejected with an error",
+      "The transaction runs as Serializable",
+      "It behaves as Read Committed, so dirty reads never occur"
+    ],
+    "answer": 3,
+    "explanation": "PostgreSQL accepts the READ UNCOMMITTED name but treats it as Read Committed because its multiversion design never exposes uncommitted data.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-017",
+    "question": "Which JDBC method sets the isolation level of a connection?",
+    "options": [
+      "Connection.setIsolation(int)",
+      "Statement.setIsolationLevel(int)",
+      "Connection.setTransactionIsolation(int)",
+      "DriverManager.setTransactionLevel(int)"
+    ],
+    "answer": 2,
+    "explanation": "Isolation is configured on the Connection with setTransactionIsolation, using one of the Connection.TRANSACTION_* constants.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-018",
+    "question": "What happens when this code is compiled with Java 17?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.sql.*;\n\npublic class Example {\n    static void configure(Connection conn) throws SQLException {\n        conn.setTransactionIsolation(\"SERIALIZABLE\");\n    }\n\n    public static void main(String[] args) {\n        System.out.println(\"ready\");\n    }\n}",
+    "options": [
+      "It compiles and sets the Serializable level",
+      "Compile-time error: a String cannot be converted to int",
+      "It compiles but throws SQLException at run time",
+      "It compiles but throws ClassCastException at run time"
+    ],
+    "answer": 1,
+    "explanation": "setTransactionIsolation takes an int constant, not a String. The mismatch is detected by the compiler as an incompatible types error.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-019",
+    "question": "Which expression completes the code so that the connection uses the Serializable level?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.sql.*;\n\npublic class Example {\n    static void configure(Connection conn) throws SQLException {\n        conn.setTransactionIsolation(Connection.____);\n    }\n\n    public static void main(String[] args) { }\n}",
+    "options": [
+      "TRANSACTION_SERIALIZABLE",
+      "SERIALIZABLE",
+      "ISOLATION_SERIALIZABLE",
+      "TRANSACTION_SERIALIZED"
+    ],
+    "answer": 0,
+    "explanation": "The JDBC constant is Connection.TRANSACTION_SERIALIZABLE. The other names do not exist in the Connection interface.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-020",
+    "question": "Which statement about multiversion concurrency control (MVCC) is correct?",
+    "options": [
+      "Readers must take exclusive locks on every row they read",
+      "Every write overwrites the row in place, so readers always wait",
+      "MVCC is available only at the Serializable level",
+      "Readers see a consistent version of the data and usually do not block writers"
+    ],
+    "answer": 3,
+    "explanation": "MVCC keeps several versions of rows so a reader can use an older committed version while a writer creates a new one. That is why readers and writers generally do not block each other.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-021",
+    "question": "Which anomaly can occur under snapshot isolation but cannot occur under true serializable isolation?",
+    "options": [
+      "Dirty read",
+      "Write skew",
+      "Non-repeatable read",
+      "Reading a value that was later rolled back"
+    ],
+    "answer": 1,
+    "explanation": "Snapshot isolation prevents dirty and non-repeatable reads, but two transactions working from the same snapshot can update different rows and break an invariant. That is write skew.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-022",
+    "question": "Each snapshot copy models a transaction's view. What is printed?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\n\npublic class Example {\n    static long onCall(Map<String, Boolean> m) {\n        return m.values().stream().filter(v -> v).count();\n    }\n\n    public static void main(String[] args) {\n        Map<String, Boolean> db = new HashMap<>();\n        db.put(\"alice\", true);\n        db.put(\"bob\", true);\n        Map<String, Boolean> snap1 = new HashMap<>(db);\n        Map<String, Boolean> snap2 = new HashMap<>(db);\n        if (onCall(snap1) >= 2) db.put(\"alice\", false);\n        if (onCall(snap2) >= 2) db.put(\"bob\", false);\n        System.out.println(onCall(db));\n    }\n}",
+    "options": ["0", "1", "2", "It throws an exception"],
+    "answer": 0,
+    "explanation": "Both transactions saw two doctors on call in their own snapshots, so both went off call. The final count is 0, which violates the invariant of at least one on call. This is write skew.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-023",
+    "question": "Which statement correctly distinguishes a non-repeatable read from a phantom read?",
+    "options": [
+      "A non-repeatable read involves new rows, while a phantom read involves changed values",
+      "They are two names for the same anomaly",
+      "A non-repeatable read means a row already read changes between reads, while a phantom means the set of rows matching a predicate changes",
+      "Phantom reads occur only at Read Uncommitted"
+    ],
+    "answer": 2,
+    "explanation": "Non-repeatable reads concern a specific row whose committed value changes. Phantoms concern a predicate or range whose result set gains or loses rows.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-024",
+    "question": "In MySQL InnoDB at the default level, a transaction runs a plain SELECT, another transaction commits a change, and the first transaction runs the same plain SELECT again. What does the second SELECT show?",
+    "options": [
+      "The newly committed data, because each statement sees the latest commit",
+      "It blocks until the other transaction ends",
+      "The other transaction's uncommitted data",
+      "The same data as before, because the snapshot established by the first consistent read is reused"
+    ],
+    "answer": 3,
+    "explanation": "At Repeatable Read, InnoDB builds the snapshot at the first consistent read and reuses it for the whole transaction. That is how non-repeatable reads are avoided without read locks.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-025",
+    "question": "A monthly report runs several queries that must show mutually consistent figures while other users keep writing. Which choice fits best?",
+    "options": [
+      "Read Uncommitted for maximum speed",
+      "A transaction with a stable snapshot, such as Repeatable Read or snapshot isolation",
+      "Auto-commit mode so every query commits separately",
+      "Read Committed with each query in its own transaction"
+    ],
+    "answer": 1,
+    "explanation": "The report needs every query to see the same committed state. A stable snapshot provides that without blocking writers, while per-statement visibility would let the figures drift.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-026",
+    "question": "A transaction at Serializable in PostgreSQL fails with SQLSTATE 40001 (serialization failure). What should the application normally do?",
+    "options": [
+      "Abort the transaction and retry it from the beginning",
+      "Ignore the error and commit anyway",
+      "Switch the connection to Read Uncommitted",
+      "Increase the connection pool size"
+    ],
+    "answer": 0,
+    "explanation": "A serialization failure means the database refused to commit a schedule that is not serializable. The correct response is to roll back and run the whole transaction again.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-027",
+    "question": "What is printed?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "public class Example {\n    static class SerializationFailure extends RuntimeException { }\n\n    static int calls = 0;\n\n    static void work() {\n        calls++;\n        if (calls < 3) throw new SerializationFailure();\n    }\n\n    public static void main(String[] args) {\n        int attempt = 0;\n        while (true) {\n            attempt++;\n            try {\n                work();\n                System.out.println(\"ok \" + attempt);\n                break;\n            } catch (SerializationFailure e) {\n                System.out.print(\"retry \");\n            }\n        }\n    }\n}",
+    "options": [
+      "ok 1",
+      "retry ok 2",
+      "retry retry ok 3",
+      "retry retry retry ok 4"
+    ],
+    "answer": 2,
+    "explanation": "The first two calls throw, so retry is printed twice. The third call succeeds on attempt 3, prints ok 3, and the loop exits. This is the standard retry pattern for serialization failures.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-028",
+    "question": "Which Spring attribute sets the isolation level of a transactional method?",
+    "options": [
+      "@Transactional(level = Isolation.SERIALIZABLE)",
+      "@Transactional(isolationLevel = Isolation.SERIALIZABLE)",
+      "@Transactional(lock = Isolation.SERIALIZABLE)",
+      "@Transactional(isolation = Isolation.SERIALIZABLE)"
+    ],
+    "answer": 3,
+    "explanation": "The @Transactional annotation has an attribute named isolation that takes a value of the Isolation enum.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-029",
+    "question": "What does Isolation.DEFAULT mean in Spring?",
+    "options": [
+      "Always Read Committed",
+      "Use the default isolation level of the underlying database",
+      "Always Serializable",
+      "No isolation is applied"
+    ],
+    "answer": 1,
+    "explanation": "Isolation.DEFAULT leaves the choice to the datastore, so the effective level can differ between PostgreSQL, MySQL, and others.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-030",
+    "question": "What is a dirty write?",
+    "options": [
+      "Overwriting data that another transaction has written but not yet committed, which virtually every isolation level prevents",
+      "Reading data written by an uncommitted transaction",
+      "Seeing new rows in a repeated range query",
+      "Losing a committed write because of a server crash"
+    ],
+    "answer": 0,
+    "explanation": "A dirty write overwrites an uncommitted value of another transaction. Even Read Uncommitted normally prevents it, because rolling back would otherwise become impossible to do correctly.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-031",
+    "question": "Which description matches read skew?",
+    "options": [
+      "A transaction reads data that is later rolled back",
+      "A transaction overwrites another transaction's update",
+      "A transaction sees an inconsistent state across related rows because another transaction commits between its reads",
+      "A transaction sees an extra row inserted into a range"
+    ],
+    "answer": 2,
+    "explanation": "For example, a transfer commits between a reader's look at account A and account B, so the reader sees the money debited but not yet credited. Snapshot-based levels prevent this.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-032",
+    "question": "What is printed?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.sql.Connection;\n\npublic class Example {\n    static String name(int level) {\n        switch (level) {\n            case Connection.TRANSACTION_READ_UNCOMMITTED: return \"RU\";\n            case Connection.TRANSACTION_READ_COMMITTED: return \"RC\";\n            case Connection.TRANSACTION_REPEATABLE_READ: return \"RR\";\n            case Connection.TRANSACTION_SERIALIZABLE: return \"S\";\n            default: return \"NONE\";\n        }\n    }\n\n    public static void main(String[] args) {\n        System.out.println(name(4) + name(Connection.TRANSACTION_NONE));\n    }\n}",
+    "options": ["RRS", "RCNONE", "RR", "RRNONE"],
+    "answer": 3,
+    "explanation": "The literal 4 equals TRANSACTION_REPEATABLE_READ, giving RR. TRANSACTION_NONE is 0, which matches no case and reaches the default, giving NONE.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-033",
+    "question": "Balance is 100. Trace the pseudocode, where SELECT FOR UPDATE locks the row until the transaction ends. What is the final balance?",
+    "codeLanguage": "pseudocode",
+    "codeFileName": "Pseudocode.txt",
+    "code": "T1: b = SELECT balance FOR UPDATE      -- reads 100, holds lock\nT2: b = SELECT balance FOR UPDATE      -- waits for T1\nT1: UPDATE balance = b + 10            -- 110\nT1: COMMIT\nT2: (resumes, reads 110)\nT2: UPDATE balance = b + 20            -- uses the value it read\nT2: COMMIT",
+    "options": ["110", "130", "120", "100"],
+    "answer": 1,
+    "explanation": "T2 is blocked until T1 commits, so it reads 110 and adds 20, giving 130. Without the lock both would read 100 and the result would be a lost update.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-034",
+    "question": "Which implementation avoids a lost update when two requests add to the same account concurrently at Read Committed?",
+    "options": [
+      "UPDATE account SET balance = balance + 10 WHERE id = 1",
+      "SELECT balance; compute balance + 10 in Java; UPDATE account SET balance = <computed value> WHERE id = 1, with no lock",
+      "SELECT balance; sleep a short time; UPDATE account SET balance = <computed value> WHERE id = 1",
+      "SELECT balance twice and compare, then UPDATE account SET balance = <computed value> WHERE id = 1"
+    ],
+    "answer": 0,
+    "explanation": "A single atomic UPDATE that computes the new value inside the database is safe, because the row is locked while the statement runs. A read-modify-write cycle in the application without locking or a version check allows the lost update.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-035",
+    "question": "What does Serializable isolation actually promise?",
+    "options": [
+      "Transactions physically run one at a time",
+      "Every read takes a table lock",
+      "The outcome is equivalent to some serial order of the transactions, whatever the real interleaving",
+      "Transactions cannot be rolled back"
+    ],
+    "answer": 2,
+    "explanation": "Serializability is about the result, not about literal serial execution. The database may interleave transactions as long as the effect equals one serial order.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-036",
+    "question": "Which statement is the well-known trap about Oracle's SERIALIZABLE level?",
+    "options": [
+      "It is purely lock-based and never aborts transactions",
+      "It permits dirty reads",
+      "It is identical to Read Uncommitted",
+      "It is implemented as snapshot isolation, so write skew can still occur"
+    ],
+    "answer": 3,
+    "explanation": "Oracle's SERIALIZABLE gives each transaction a snapshot rather than guaranteeing full serializability, so the name is stronger than the behavior. Level names are not portable between databases.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-037",
+    "question": "Which anomaly can occur at Read Committed but is prevented at Repeatable Read?",
+    "options": [
+      "Non-repeatable read",
+      "Dirty read",
+      "Dirty write",
+      "Loss of atomicity"
+    ],
+    "answer": 0,
+    "explanation": "Read Committed already blocks dirty reads and dirty writes. Repeatable Read additionally guarantees that rows you have read do not change under you.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-038",
+    "question": "How do lock-based implementations differ between Read Committed and Repeatable Read?",
+    "options": [
+      "Repeatable Read releases read locks right after each read",
+      "Repeatable Read keeps read locks on the rows read until the transaction ends, while Read Committed releases them after reading",
+      "Neither level takes any read locks",
+      "Read Committed holds write locks only until the end of the statement"
+    ],
+    "answer": 1,
+    "explanation": "Holding read locks until commit stops other transactions from changing rows you have read, which prevents non-repeatable reads. Write locks are held until the end of the transaction at both levels.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-039",
+    "question": "How do lock-based databases prevent phantom reads?",
+    "options": [
+      "By locking only the rows that already exist",
+      "By copying the table at the start of each query",
+      "By using predicate, range, or gap (next-key) locks that cover the searched range",
+      "By increasing the connection timeout"
+    ],
+    "answer": 2,
+    "explanation": "Locking existing rows cannot stop new rows from appearing. Range or gap locks protect the whole searched interval so that inserts into it must wait.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-040",
+    "question": "The code models a database where one reader sees the latest commit and another reads from a snapshot. What is printed?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\n\npublic class Example {\n    static Map<String, Integer> committed = new HashMap<>();\n\n    static int read(String key, Map<String, Integer> snapshot, boolean snapshotMode) {\n        return snapshotMode ? snapshot.get(key) : committed.get(key);\n    }\n\n    public static void main(String[] args) {\n        committed.put(\"x\", 10);\n        Map<String, Integer> snapshot = new HashMap<>(committed);\n        int a = read(\"x\", snapshot, false);\n        committed.put(\"x\", 20);\n        int b = read(\"x\", snapshot, false);\n        int c = read(\"x\", snapshot, true);\n        System.out.println(a + \" \" + b + \" \" + c);\n    }\n}",
+    "options": ["10 10 10", "10 20 20", "20 20 10", "10 20 10"],
+    "answer": 3,
+    "explanation": "The first read happens before the change and returns 10. After the change, the latest-commit read returns 20 while the snapshot read still returns 10. This mirrors Read Committed versus snapshot behavior.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-041",
+    "question": "What does the JDBC specification suggest about calling setTransactionIsolation while a transaction is already in progress?",
+    "options": [
+      "The result is implementation-defined, so set the level before the transaction begins",
+      "The change is always rolled back",
+      "The change always takes effect after the next commit",
+      "An IllegalStateException is always thrown"
+    ],
+    "answer": 0,
+    "explanation": "Some drivers apply the new level immediately, some commit, and some apply it only to the next transaction. Portable code sets the level before any statement of the transaction runs.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-042",
+    "question": "In PostgreSQL, which sequence correctly runs a transaction at Serializable?",
+    "options": [
+      "BEGIN; SELECT 1; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;",
+      "BEGIN; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE; SELECT 1;",
+      "SET ISOLATION SERIALIZABLE; BEGIN; SELECT 1;",
+      "BEGIN SERIALIZABLE LEVEL; SELECT 1;"
+    ],
+    "answer": 1,
+    "explanation": "SET TRANSACTION must be the first statement inside the transaction, before any query runs. Issuing it after a query raises an error.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-043",
+    "question": "In an MVCC database at Read Committed, which statement about visibility is correct?",
+    "options": [
+      "The whole transaction uses one snapshot taken at its start",
+      "Each statement can see uncommitted changes of others",
+      "Each statement sees the latest data including uncommitted writes",
+      "Each statement sees the data committed before that statement began"
+    ],
+    "answer": 3,
+    "explanation": "At Read Committed a new snapshot is effectively taken per statement, so two statements in one transaction can see different committed data. Repeatable Read and snapshot isolation use one snapshot for the entire transaction.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-044",
+    "question": "Which of the following is NOT a recognized concurrency anomaly?",
+    "options": ["Dirty read", "Phantom read", "Durable read", "Write skew"],
+    "answer": 2,
+    "explanation": "Dirty read, phantom read, and write skew are established anomalies. Durable read is not a recognized term, and durability is a separate ACID property.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-045",
+    "question": "Trace the pseudocode at the READ COMMITTED level. Table people has ages 25, 35, and 45. What is printed?",
+    "codeLanguage": "pseudocode",
+    "codeFileName": "Pseudocode.txt",
+    "code": "T1: c1 = COUNT(rows WHERE age > 30)\nT2: INSERT row with age 50\nT2: COMMIT\nT1: c2 = COUNT(rows WHERE age > 30)\nT1: PRINT c2 - c1",
+    "options": ["1", "0", "2", "3"],
+    "answer": 0,
+    "explanation": "The first count is 2 (ages 35 and 45). After T2 commits, the second count is 3, so the difference is 1. A new row matching the predicate appeared, which is a phantom read.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-046",
+    "question": "Which statement about the cost of higher isolation levels is correct?",
+    "options": [
+      "A higher level is always faster",
+      "A higher level gives stronger guarantees but usually costs more blocking, aborted transactions, or overhead",
+      "In MVCC databases a higher level has no cost",
+      "A lower level is always safe for financial code"
+    ],
+    "answer": 1,
+    "explanation": "Stronger isolation restricts concurrency through locks, conflict detection, or retries. The right level balances correctness requirements against throughput.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-047",
+    "question": "Which statement about deadlocks and isolation levels is correct?",
+    "options": [
+      "Deadlocks are impossible at Serializable",
+      "Deadlocks can only happen at Read Uncommitted",
+      "The isolation level never affects lock behavior",
+      "Stricter locking can increase lock waits and deadlocks, so the application should be ready to retry"
+    ],
+    "answer": 3,
+    "explanation": "Higher isolation in lock-based systems holds more locks for longer, which raises the chance of waits and cycles. Applications should handle deadlock errors by retrying the transaction.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-048",
+    "question": "In PostgreSQL at Repeatable Read, two transactions try to update the same row concurrently and the first one commits. What happens to the second updater?",
+    "options": [
+      "It silently overwrites the committed change",
+      "It blocks forever",
+      "It is aborted with a serialization error and the application should retry",
+      "It is silently downgraded to Read Committed"
+    ],
+    "answer": 2,
+    "explanation": "At Repeatable Read PostgreSQL does not let a transaction update a row that changed after its snapshot was taken. It raises a could-not-serialize error, which prevents a lost update and requires a retry.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-049",
+    "question": "A pooled connection is set to Serializable by one request and returned to the pool without being reset. What is the risk?",
+    "options": [
+      "The setting can leak to the next request that borrows the connection",
+      "The pool resets the level automatically in every case",
+      "The level applies to one statement only",
+      "The level applies to all connections in the pool"
+    ],
+    "answer": 0,
+    "explanation": "The isolation level is a property of the connection and persists after it is returned unless the pool or the code resets it. Restore the original level in a finally block.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-050",
+    "question": "Which method completes the code so it checks support before setting the level?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.sql.*;\n\npublic class Example {\n    static void apply(Connection conn) throws SQLException {\n        DatabaseMetaData md = conn.getMetaData();\n        if (md.____(Connection.TRANSACTION_SERIALIZABLE)) {\n            conn.setTransactionIsolation(Connection.TRANSACTION_SERIALIZABLE);\n        }\n    }\n\n    public static void main(String[] args) { }\n}",
+    "options": [
+      "supportsIsolation",
+      "supportsTransactionIsolationLevel",
+      "isIsolationSupported",
+      "hasTransactionIsolation"
+    ],
+    "answer": 1,
+    "explanation": "DatabaseMetaData.supportsTransactionIsolationLevel(int) returns true when the database supports the given level. The other names are not part of the JDBC API.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-051",
+    "question": "Accounts A and B hold 100 each and the total should always be 200. T1 transfers 50 from A to B, and T2 reads at READ UNCOMMITTED between T1's two updates. What sum does T2 see?",
+    "codeLanguage": "pseudocode",
+    "codeFileName": "Pseudocode.txt",
+    "code": "T1: A = A - 50           -- not committed\nT2: x = READ A\nT2: y = READ B\nT2: PRINT x + y\nT1: B = B + 50\nT1: COMMIT",
+    "options": ["200", "100", "150", "250"],
+    "answer": 2,
+    "explanation": "T2 reads A after the debit (50) but B before the credit (100), so it sees 150. At Read Uncommitted the reader observes an intermediate state of an uncommitted transaction.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-052",
+    "question": "In MySQL InnoDB at Repeatable Read, what does SELECT ... FOR UPDATE return compared with a plain SELECT?",
+    "options": [
+      "The same snapshot data as a plain SELECT",
+      "An error, because locking reads are not allowed at that level",
+      "Uncommitted data of other transactions",
+      "The latest committed data, and it locks the rows, instead of using the transaction snapshot"
+    ],
+    "answer": 3,
+    "explanation": "Locking reads must see the current committed state, so they bypass the snapshot used by plain SELECT. Mixing the two in one transaction can therefore show different data.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-053",
+    "question": "A Spring method with isolation = Isolation.SERIALIZABLE is called from an outer transaction that already exists and uses the default isolation. With default settings, what is the effect of the inner attribute?",
+    "options": [
+      "It is ignored, because the method joins the existing transaction",
+      "It replaces the outer transaction's level for the rest of the call",
+      "A new transaction at Serializable is always started",
+      "An exception is always thrown"
+    ],
+    "answer": 0,
+    "explanation": "With the default propagation REQUIRED the method participates in the existing transaction, and isolation is applied only when a new transaction is created. Only validateExistingTransaction changes this into a check.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-054",
+    "question": "An online shop must never oversell the last item when many customers buy at once. Which approach is sound?",
+    "options": [
+      "Read the stock at Read Uncommitted, subtract in Java, and write it back",
+      "Use an atomic conditional update such as UPDATE ... SET stock = stock - ? WHERE id = ? AND stock >= ?, or lock the row, and retry on conflicts",
+      "Turn off the transaction and rely on auto-commit",
+      "Increase the connection pool size"
+    ],
+    "answer": 1,
+    "explanation": "A conditional update checks and changes the stock in one atomic step, so two buyers cannot both take the last item. A read-modify-write in application code is vulnerable to lost updates at weak isolation levels.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-055",
+    "question": "How does PostgreSQL's Serializable level typically achieve serializability?",
+    "options": [
+      "By taking a table lock for every transaction",
+      "By running only one transaction at a time",
+      "By serializable snapshot isolation, which tracks read-write dependencies and aborts a transaction in a dangerous pattern",
+      "By allowing write skew but logging it"
+    ],
+    "answer": 2,
+    "explanation": "PostgreSQL builds on snapshot isolation and adds conflict detection. When it finds a dependency pattern that could produce a non-serializable result, it aborts one transaction with a serialization failure.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-056",
+    "question": "Which rule should a developer remember about isolation level names across databases?",
+    "options": [
+      "Level names behave identically in every database",
+      "Only Serializable differs between databases",
+      "Dirty reads are possible in every database at Read Committed",
+      "Names are not portable, so check how your database implements each level, for example PostgreSQL Repeatable Read avoids phantoms but still allows write skew"
+    ],
+    "answer": 3,
+    "explanation": "The standard defines levels by anomalies, but products implement them differently using locks or snapshots. Relying on the name alone can hide anomalies such as write skew.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-057",
+    "question": "What is printed?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.sql.Connection;\n\npublic class Example {\n    public static void main(String[] args) {\n        System.out.println(Connection.TRANSACTION_NONE\n                + Connection.TRANSACTION_READ_UNCOMMITTED\n                + Connection.TRANSACTION_REPEATABLE_READ);\n    }\n}",
+    "options": ["5", "7", "13", "4"],
+    "answer": 0,
+    "explanation": "The constants are ints, so they are added numerically: 0 + 1 + 4 = 5. TRANSACTION_NONE is 0 and indicates that transactions are not supported.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-058",
+    "question": "What does DatabaseMetaData.getDefaultTransactionIsolation() return?",
+    "options": [
+      "The isolation level currently set on the connection as a String",
+      "A boolean telling whether isolation is supported",
+      "The database's default isolation level as one of the Connection.TRANSACTION_* int constants",
+      "The number of open transactions"
+    ],
+    "answer": 2,
+    "explanation": "The method reports the default level of the database as an int matching a Connection.TRANSACTION_* constant. The current level of a connection is read with Connection.getTransactionIsolation().",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-059",
+    "question": "Within one Read Committed transaction a report runs two queries that count orders and the totals do not match. What is the cause and the fix?",
+    "options": [
+      "The database lost data, so enable durability",
+      "Orders committed by other transactions between the queries became visible, so use a transaction-wide snapshot such as Repeatable Read or snapshot isolation",
+      "The queries must be run in auto-commit mode",
+      "The totals differ because SELECT is not allowed in a transaction"
+    ],
+    "answer": 1,
+    "explanation": "Read Committed lets each statement see newly committed rows, so two queries can reflect different states. A transaction-wide snapshot makes both queries see the same data.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-isolation-levels-and-anomalies-060",
+    "question": "Which statement best summarizes the standard isolation levels?",
+    "options": [
+      "Read Committed prevents dirty reads and non-repeatable reads but allows phantoms",
+      "Read Uncommitted prevents dirty reads but allows everything else",
+      "Read Committed prevents non-repeatable reads but allows dirty reads",
+      "Each stronger level prevents everything the weaker levels prevent and more, and Serializable prevents all the standard anomalies"
+    ],
+    "answer": 3,
+    "explanation": "The levels form a ladder: Read Committed prevents dirty reads, Repeatable Read also prevents non-repeatable reads, and Serializable also prevents phantoms. Read Uncommitted prevents none of the three.",
+    "subtopic": "Isolation levels and anomalies"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-001",
+    "question": "Which statement about shared (S) and exclusive (X) row locks is correct?",
+    "options": [
+      "Many transactions can hold S locks on the same row at once, but an X lock excludes every other lock on that row",
+      "An S lock lets its holder modify the row while others read it",
+      "Two transactions can hold X locks on the same row if they update different columns",
+      "An X lock only blocks other X locks, not S locks"
+    ],
+    "answer": 0,
+    "explanation": "Shared locks are compatible with each other because readers do not conflict. An exclusive lock is needed to modify a row and is incompatible with both S and X locks held by others.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-002",
+    "question": "What does SELECT ... FOR UPDATE do in a typical relational database?",
+    "options": [
+      "It updates the selected rows with default values",
+      "It locks the selected rows so other transactions cannot modify or lock them until this transaction ends",
+      "It makes the query run faster by skipping the transaction log",
+      "It returns a read-only snapshot and releases all locks at once"
+    ],
+    "answer": 1,
+    "explanation": "FOR UPDATE takes write-intent row locks on the rows returned. They are held until commit or rollback, so competing writers or other locking reads must wait.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-003",
+    "question": "Which statement best describes optimistic locking?",
+    "options": [
+      "Every read takes an exclusive lock that is held until commit",
+      "The database serializes all transactions on a single thread",
+      "It assumes conflicts are rare, takes no lock while the user works, and detects a conflicting change when saving, usually by checking a version",
+      "It guarantees that no transaction ever fails because of a conflict"
+    ],
+    "answer": 2,
+    "explanation": "Optimistic concurrency lets transactions proceed without blocking and validates at write time that the data has not changed since it was read. A conflict results in a failed update that must be handled.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-004",
+    "question": "What is the purpose of the @Version annotation on a JPA entity attribute?",
+    "options": [
+      "It records the Java version used to compile the entity",
+      "It marks the primary key of the entity",
+      "It selects the schema version of the database",
+      "It designates the attribute used for optimistic locking, which the provider checks and increments on updates"
+    ],
+    "answer": 3,
+    "explanation": "The persistence provider adds the version to the WHERE clause of updates and increments it on each successful update. A mismatch means someone else changed the row first.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-005",
+    "question": "Which exception does JPA define for a failed optimistic lock check?",
+    "options": [
+      "jakarta.persistence.OptimisticLockException",
+      "java.sql.SQLTimeoutException",
+      "java.util.ConcurrentModificationException",
+      "java.lang.IllegalMonitorStateException"
+    ],
+    "answer": 0,
+    "explanation": "JPA throws OptimisticLockException (possibly wrapped inside a RollbackException at commit) when the version check fails. The other exceptions belong to different problems.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-006",
+    "question": "A catalog is read thousands of times per second and only rarely edited by two people at the same time. Which locking strategy usually fits best?",
+    "options": [
+      "Pessimistic locking on every read",
+      "Table locks held for the whole editing session",
+      "Optimistic locking with a version column",
+      "Serializable isolation with a single connection"
+    ],
+    "answer": 2,
+    "explanation": "With rare conflicts, optimistic locking avoids blocking readers and pays the cost of a retry or error only in the unusual conflict case.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-007",
+    "question": "A user opens an edit form, thinks for five minutes, then saves. With optimistic locking, which statement about database locks during the thinking time is correct?",
+    "options": [
+      "A row lock is held for the whole five minutes",
+      "A shared lock is held on the whole table",
+      "The database keeps a deadlock detector running for that user",
+      "No database lock is held during the thinking time; the version is checked when the save is executed"
+    ],
+    "answer": 3,
+    "explanation": "Optimistic locking does not keep locks across user think time, which is why it scales for long conversations. The check happens only inside the UPDATE statement at save time.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-008",
+    "question": "What is a deadlock?",
+    "options": [
+      "A transaction that runs for a very long time",
+      "A lock that cannot be granted because the table is read-only",
+      "A statement that returns no rows",
+      "Two or more transactions each holding a lock the other needs, so none can proceed"
+    ],
+    "answer": 3,
+    "explanation": "A deadlock is a cycle of waits. The database normally detects the cycle and aborts one transaction as the victim.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-009",
+    "question": "Which practice is the most reliable way to reduce deadlocks between transactions that update several rows?",
+    "options": [
+      "Acquire the locks in a consistent global order, for example by ascending id",
+      "Use random lock order to spread the load",
+      "Always lock the largest id last and the smallest first only on Mondays",
+      "Increase the isolation level to Read Uncommitted"
+    ],
+    "answer": 0,
+    "explanation": "If every transaction locks resources in the same order, a circular wait cannot form. Randomness or weaker isolation does not remove the possibility of cycles.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-010",
+    "question": "Trace the pseudocode. What happens?",
+    "codeLanguage": "pseudocode",
+    "codeFileName": "Pseudocode.txt",
+    "code": "T1: LOCK row A\nT2: LOCK row B\nT1: LOCK row B     -- must wait for T2\nT2: LOCK row A     -- must wait for T1",
+    "options": [
+      "T1 proceeds because it started first",
+      "Both wait for each other until the database detects the cycle and aborts one of them",
+      "Both proceed because the locks are shared",
+      "T2 proceeds and T1 silently skips its lock"
+    ],
+    "answer": 1,
+    "explanation": "Each transaction waits for a lock held by the other, which is a deadlock. Without intervention they would wait forever, so the database aborts one victim, which can then be retried.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-011",
+    "question": "Several workers poll a job table. Which clause lets each worker take rows that are not already locked by another worker without waiting?",
+    "options": [
+      "FOR UPDATE WAIT FOREVER",
+      "FOR READ ONLY",
+      "FOR UPDATE SKIP LOCKED",
+      "FOR SHARE ORDER"
+    ],
+    "answer": 2,
+    "explanation": "SKIP LOCKED, available in PostgreSQL, MySQL 8, and Oracle, silently skips rows currently locked by others. It is a common pattern for database-backed work queues.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-012",
+    "question": "What does SELECT ... FOR UPDATE NOWAIT do when a requested row is already locked by another transaction?",
+    "options": [
+      "It waits until the other transaction finishes",
+      "It skips the row and returns the others",
+      "It reads the old version of the row without locking",
+      "It fails immediately with an error instead of waiting"
+    ],
+    "answer": 3,
+    "explanation": "NOWAIT turns lock waiting into an immediate error, so the application can decide to retry later or report that the resource is busy.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-013",
+    "question": "Which JPA lock mode typically results in a SELECT ... FOR UPDATE style database lock?",
+    "options": [
+      "LockModeType.PESSIMISTIC_WRITE",
+      "LockModeType.NONE",
+      "LockModeType.OPTIMISTIC",
+      "LockModeType.READ_ONLY"
+    ],
+    "answer": 0,
+    "explanation": "PESSIMISTIC_WRITE asks the provider to obtain an exclusive database lock on the row, normally through FOR UPDATE. NONE and OPTIMISTIC do not lock rows in the database, and READ_ONLY is not a JPA lock mode.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-014",
+    "question": "What is special about LockModeType.OPTIMISTIC_FORCE_INCREMENT?",
+    "options": [
+      "It locks the row exclusively at read time",
+      "It increments the entity's version at commit even if the entity was not modified",
+      "It disables version checking for the entity",
+      "It converts the version to a timestamp"
+    ],
+    "answer": 1,
+    "explanation": "Forcing the increment makes a read-only use of the entity conflict with concurrent changes and also lets you protect an aggregate by bumping the root's version when children change.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-015",
+    "question": "What is printed?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.concurrent.atomic.AtomicInteger;\n\npublic class Example {\n    public static void main(String[] args) {\n        AtomicInteger v = new AtomicInteger(5);\n        boolean a = v.compareAndSet(5, 6);\n        boolean b = v.compareAndSet(5, 7);\n        System.out.println(a + \" \" + b + \" \" + v.get());\n    }\n}",
+    "options": ["true true 7", "true false 7", "true false 6", "false false 5"],
+    "answer": 2,
+    "explanation": "The first compareAndSet sees the expected value 5 and sets 6. The second expects 5 but the value is now 6, so it fails. This compare-then-write idea is the same one used by version checks in optimistic locking.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-016",
+    "question": "Assume Java 17 and a JPA 3 provider. Which type is NOT a supported type for a @Version attribute?",
+    "options": ["Long", "Short", "java.sql.Timestamp", "String"],
+    "answer": 3,
+    "explanation": "The JPA specification supports int, Integer, short, Short, long, Long, and java.sql.Timestamp for version attributes (newer versions add java.time types). A String has no defined increment behavior.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-017",
+    "question": "A JDBC UPDATE item SET name = ?, version = version + 1 WHERE id = ? AND version = ? is executed and executeUpdate returns 0. What does this indicate?",
+    "options": [
+      "No row matched, so the row was changed or deleted since it was read, which is an optimistic locking conflict",
+      "The update succeeded and nothing needed to change",
+      "The connection is in auto-commit mode",
+      "The database ran out of locks"
+    ],
+    "answer": 0,
+    "explanation": "A count of 0 means the version in the WHERE clause no longer matches. The application must treat that as a conflict rather than assuming success.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-018",
+    "question": "This code simulates a version check. What is printed?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "public class Example {\n    static class Row {\n        int value;\n        int version;\n    }\n\n    static boolean update(Row r, int expectedVersion, int newValue) {\n        if (r.version != expectedVersion) return false;\n        r.value = newValue;\n        r.version++;\n        return true;\n    }\n\n    public static void main(String[] args) {\n        Row r = new Row();\n        r.value = 10;\n        r.version = 1;\n        int v1 = r.version;\n        int v2 = r.version;\n        boolean a = update(r, v1, 20);\n        boolean b = update(r, v2, 30);\n        System.out.println(a + \" \" + b + \" \" + r.value + \" \" + r.version);\n    }\n}",
+    "options": [
+      "true true 30 3",
+      "true false 20 2",
+      "false true 30 2",
+      "true false 20 1"
+    ],
+    "answer": 1,
+    "explanation": "Both writers read version 1. The first update succeeds and moves the version to 2. The second still expects version 1, so it is rejected and the value stays 20.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-019",
+    "question": "Trace the pseudocode, where S means a shared lock and X an exclusive lock. All requests arrive in the order shown while earlier locks are still held. How many requests are granted immediately?",
+    "codeLanguage": "pseudocode",
+    "codeFileName": "Pseudocode.txt",
+    "code": "T1: request S on row R\nT2: request S on row R\nT3: request X on row R",
+    "options": ["1", "3", "2", "0"],
+    "answer": 2,
+    "explanation": "The two S requests are compatible and both are granted. The X request conflicts with the held S locks, so T3 has to wait.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-020",
+    "question": "Which statement about lock granularity is correct?",
+    "options": [
+      "Row locks always perform better than table locks in every situation",
+      "Table locks allow more concurrency than row locks",
+      "Granularity has no effect on concurrency",
+      "Finer granularity such as row locks allows more concurrency but needs more lock bookkeeping than coarse locks such as table locks"
+    ],
+    "answer": 3,
+    "explanation": "Fine-grained locks let transactions work on different rows in parallel, at the price of tracking many locks. Coarse locks are cheap to manage but block more work.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-021",
+    "question": "What is lock escalation?",
+    "options": [
+      "Converting many fine-grained locks, such as row locks, into one coarser lock, such as a table lock, to save memory",
+      "Raising the isolation level automatically",
+      "Promoting a shared lock into a distributed lock",
+      "Retrying a failed lock request with a longer timeout"
+    ],
+    "answer": 0,
+    "explanation": "Some databases, for example SQL Server, escalate to a table lock when a transaction holds too many row locks. This reduces overhead but can block other transactions unexpectedly.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-022",
+    "question": "In MySQL InnoDB at Repeatable Read, what is the purpose of a gap lock?",
+    "options": [
+      "To lock a column definition",
+      "To prevent other transactions from inserting rows into a range of an index, which helps avoid phantoms for locking reads",
+      "To make a row read-only forever",
+      "To release row locks earlier"
+    ],
+    "answer": 1,
+    "explanation": "A gap lock covers the space between index records. Blocking inserts into that gap keeps range scans from seeing new rows during the transaction.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-023",
+    "question": "Which statement about using Java's synchronized keyword to protect a database row is correct?",
+    "options": [
+      "It protects the row across all application servers",
+      "It replaces the need for database transactions",
+      "It locks the row inside the database",
+      "It protects only threads of one JVM, so it cannot coordinate several application instances that update the same row"
+    ],
+    "answer": 3,
+    "explanation": "synchronized is a JVM-local monitor. With several instances of the application, correctness must come from the database through row locks or version checks.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-024",
+    "question": "An optimistic lock failure occurs while saving an order. Which handling is correct?",
+    "options": [
+      "Retry the same save with the same stale entity and version until it works",
+      "Ignore the exception and commit",
+      "Delete the row and insert it again",
+      "Reload the current data, reapply or merge the user's intended change (or ask the user), and retry a bounded number of times"
+    ],
+    "answer": 3,
+    "explanation": "Retrying with the stale version will fail again. The code must work from the fresh state and limit the number of attempts so contention cannot cause an endless loop.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-025",
+    "question": "Which expression completes the code so that the update is rejected if another transaction changed the row after it was loaded?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.sql.*;\n\npublic class Example {\n    static boolean update(Connection c, int id, String name, int loadedVersion) throws SQLException {\n        String sql = \"UPDATE item SET name = ?, version = version + 1 WHERE id = ? AND version = ?\";\n        try (PreparedStatement ps = c.prepareStatement(sql)) {\n            ps.setString(1, name);\n            ps.setInt(2, id);\n            ps.setInt(3, ____);\n            return ps.executeUpdate() == 1;\n        }\n    }\n\n    public static void main(String[] args) { }\n}",
+    "options": ["loadedVersion", "loadedVersion + 1", "0", "id"],
+    "answer": 0,
+    "explanation": "The WHERE clause must contain the version value that was read together with the row. Only then does the statement match zero rows when somebody else has updated it in the meantime.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-026",
+    "question": "Assume Java 17 and jakarta.persistence-api on the classpath. Two users edit the same Product concurrently, but the later save silently overwrites the earlier one. What is the cause?",
+    "codeLanguage": "java",
+    "codeFileName": "Product.java",
+    "code": "import jakarta.persistence.Entity;\nimport jakarta.persistence.Id;\n\n@Entity\npublic class Product {\n    @Id\n    private Long id;\n    private String name;\n    private long version;\n\n    public static void main(String[] args) {\n        System.out.println(\"ok\");\n    }\n}",
+    "options": [
+      "The id field must be an int",
+      "The version field is not annotated with @Version, so the provider does not perform optimistic checks",
+      "The class must be abstract",
+      "The name field must be volatile"
+    ],
+    "answer": 1,
+    "explanation": "A field that is merely called version has no special meaning. Without @Version the provider issues updates with no version predicate, so the last writer wins.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-027",
+    "question": "A detached entity loaded at version 2 is edited in a web form. Meanwhile another transaction updates the row to version 3. What happens when the application merges and flushes the detached entity?",
+    "options": [
+      "The changes silently overwrite version 3",
+      "The merge is skipped without any error",
+      "An optimistic lock failure is raised because the version 2 in the entity does not match the version in the database",
+      "The database lowers its version back to 2"
+    ],
+    "answer": 2,
+    "explanation": "The provider compares the version carried by the detached entity with the current row version. A mismatch signals a concurrent modification and an optimistic locking exception is thrown.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-028",
+    "question": "Which JPA exception signals that a pessimistic lock could not be obtained within the timeout, without marking the transaction for rollback?",
+    "options": [
+      "PessimisticLockException",
+      "OptimisticLockException",
+      "EntityNotFoundException",
+      "LockTimeoutException"
+    ],
+    "answer": 3,
+    "explanation": "LockTimeoutException is thrown when a lock request times out and only the statement fails, so the transaction can continue. PessimisticLockException indicates a lock failure that rolls back the transaction.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-029",
+    "question": "Many users constantly update the same inventory row. What is the likely drawback of optimistic locking in this situation?",
+    "options": [
+      "Frequent version conflicts cause many failed updates and retries",
+      "Readers are always blocked",
+      "The database cannot store the version column",
+      "Updates become impossible to commit"
+    ],
+    "answer": 0,
+    "explanation": "Under high contention most attempts find that someone else changed the row first, so work is wasted on retries. Pessimistic locking or an atomic UPDATE statement may suit hot rows better.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-030",
+    "question": "The database reports a deadlock and aborts one transaction. What should the application normally do?",
+    "options": [
+      "Treat the data as corrupted and shut down",
+      "Roll back the aborted transaction and retry it, ideally with a limited number of attempts",
+      "Commit the aborted transaction manually",
+      "Disable all locking"
+    ],
+    "answer": 1,
+    "explanation": "A deadlock victim has already been rolled back by the database. Because the cause is a timing collision, retrying the whole transaction usually succeeds.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-031",
+    "question": "Which SQLSTATE does PostgreSQL use for a detected deadlock?",
+    "options": ["23505", "08001", "40P01", "42601"],
+    "answer": 2,
+    "explanation": "PostgreSQL reports a deadlock as SQLSTATE 40P01. The code 23505 is a unique violation, 08001 is a connection failure, and 42601 is a syntax error.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-032",
+    "question": "In PostgreSQL, what does SELECT ... FOR SHARE do?",
+    "options": [
+      "It makes the rows invisible to other transactions",
+      "It deletes the selected rows after reading",
+      "It locks the rows exclusively like FOR UPDATE",
+      "It lets other transactions read and also take share locks, but blocks them from updating or deleting those rows until the transaction ends"
+    ],
+    "answer": 3,
+    "explanation": "FOR SHARE protects rows from being changed while still allowing concurrent readers to share the lock. It is useful for protecting referenced parent rows.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-033",
+    "question": "In a REST API, how can optimistic concurrency be applied to updates over HTTP?",
+    "options": [
+      "Return an ETag with the resource, require the client to send it in If-Match, and answer 412 Precondition Failed on a mismatch",
+      "Lock the database row until the client sends the next request",
+      "Use the HTTP DELETE method for every update",
+      "Require clients to send passwords with each update"
+    ],
+    "answer": 0,
+    "explanation": "The ETag works like a version. If the resource changed after the client read it, the If-Match precondition fails and the server rejects the update with status 412.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-034",
+    "question": "The loop models an optimistic retry. What is printed?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "public class Example {\n    static int version = 1;\n    static int data = 0;\n\n    public static void main(String[] args) {\n        int attempts = 0;\n        boolean done = false;\n        while (!done) {\n            attempts++;\n            int seen = version;\n            if (attempts == 1) {\n                version++;\n            }\n            if (version == seen) {\n                data = 100;\n                version++;\n                done = true;\n            }\n        }\n        System.out.println(attempts + \" \" + data + \" \" + version);\n    }\n}",
+    "options": ["1 100 2", "2 100 3", "2 100 2", "3 100 3"],
+    "answer": 1,
+    "explanation": "On attempt 1 another writer bumps the version after it was read, so the check fails. On attempt 2 the version is stable at 2, the write succeeds, and the version becomes 3.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-035",
+    "question": "Assume Hibernate with an Integer @Version attribute. A new entity is persisted, and then updated in two separate committed transactions. What is the version after the last commit?",
+    "options": ["0", "1", "2", "3"],
+    "answer": 2,
+    "explanation": "The version starts at 0 on insert and increases by one with each committed update, so after two updates it is 2.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-036",
+    "question": "When are row locks acquired by UPDATE statements normally released?",
+    "options": [
+      "As soon as the statement finishes, even inside a transaction",
+      "When the connection pool is restarted",
+      "After one second",
+      "When the transaction commits or rolls back"
+    ],
+    "answer": 3,
+    "explanation": "Write locks are held until the end of the transaction so that nobody can see or overwrite uncommitted changes. This is why long transactions block others.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-037",
+    "question": "What is a PostgreSQL advisory lock?",
+    "options": [
+      "An application-defined lock identified by a number or key that the database manages but does not tie to any table row",
+      "A lock the database sets automatically on every table",
+      "A warning message about slow queries",
+      "A lock that is only used for DDL"
+    ],
+    "answer": 0,
+    "explanation": "Advisory locks let applications coordinate arbitrary work, such as a scheduled job that must run on only one node, using the database as the shared lock manager.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-038",
+    "question": "A developer saves changes with UPDATE item SET name = ? WHERE id = ?, so concurrent edits overwrite each other. What is the correct fix?",
+    "options": [
+      "Add a retry loop around the same statement",
+      "Add a version column to the table and include AND version = ? in the WHERE clause, incrementing it in the SET clause",
+      "Change the statement to DELETE followed by INSERT",
+      "Run the statement with Read Uncommitted"
+    ],
+    "answer": 1,
+    "explanation": "Without a version predicate the statement cannot notice that the row changed. Checking and incrementing a version makes a stale writer match zero rows, so the conflict is detected.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-039",
+    "question": "Why can a timestamp column be a weaker choice than an integer counter for an optimistic version?",
+    "options": [
+      "Timestamps cannot be stored in a table",
+      "Timestamps are always unique across servers",
+      "Timestamps cannot be compared",
+      "Two updates within the clock resolution can get the same value, so a conflict may go undetected"
+    ],
+    "answer": 3,
+    "explanation": "If the timestamp precision is coarse or clocks differ, two different updates can end up with equal values. A monotonically increasing counter avoids that problem.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-040",
+    "question": "Two doctors on call each run a transaction that checks that at least two are on call and then removes themselves, updating different rows. Per-row version checks pass for both. Why is this a problem and what helps?",
+    "options": [
+      "Optimistic locking is broken in JPA, so avoid it",
+      "It is a deadlock, so use lock timeouts",
+      "It is a dirty read, so use Read Committed",
+      "It is write skew; different rows have different versions, so you need a conflict on a shared row (for example force-increment a parent row version), a lock, or Serializable isolation"
+    ],
+    "answer": 3,
+    "explanation": "Each row's version is untouched by the other transaction, so no conflict is seen even though the combined result breaks the rule. A shared row to conflict on, explicit locking, or true serializability closes the gap.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-041",
+    "question": "Which call loads an entity and takes a pessimistic write lock in JPA?",
+    "options": [
+      "em.find(Account.class, id, LockModeType.PESSIMISTIC_WRITE)",
+      "em.find(Account.class, id, LockModeType.NONE)",
+      "em.getReference(Account.class, id).lock()",
+      "em.find(Account.class, LockModeType.PESSIMISTIC_WRITE)"
+    ],
+    "answer": 0,
+    "explanation": "EntityManager.find has an overload that accepts a LockModeType after the primary key. The other forms are either not lock requests or do not exist.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-042",
+    "question": "Trace the pseudocode of optimistic updates. What is printed?",
+    "codeLanguage": "pseudocode",
+    "codeFileName": "Pseudocode.txt",
+    "code": "row = (x = 10, v = 1)\nT1: read (x = 10, v = 1)\nT2: read (x = 10, v = 1)\nT1: IF row.v == 1 THEN row.x = 11, row.v = 2   -- succeeds\nT2: IF row.v == 1 THEN row.x = 12, row.v = 2   -- fails, T2 retries\nT2: read (x = 11, v = 2)\nT2: IF row.v == 2 THEN row.x = 12, row.v = 3\nPRINT row.x, row.v",
+    "options": ["11 2", "12 3", "12 2", "11 3"],
+    "answer": 1,
+    "explanation": "T2's first attempt fails because the version is already 2. After rereading, T2 writes 12 with expected version 2 and the version becomes 3.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-043",
+    "question": "Which statement best summarizes optimistic locking for a developer?",
+    "options": [
+      "Hold a lock from the first read until the transaction ends",
+      "Disable concurrency by running one request at a time",
+      "Do not block, but verify at write time that the data has not changed, and be ready to handle and retry a conflict",
+      "Never write conflicting data because the database prevents it"
+    ],
+    "answer": 2,
+    "explanation": "Optimistic locking trades blocking for validation. The application must be prepared for failed validations and decide how to resolve them.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-044",
+    "question": "Which statement best summarizes pessimistic locking for a developer?",
+    "options": [
+      "It never causes waits or deadlocks",
+      "It needs a version column to work",
+      "It checks data only at commit time",
+      "It prevents conflicts by acquiring locks before changing data, at the cost of blocking and possible deadlocks or timeouts"
+    ],
+    "answer": 3,
+    "explanation": "Pessimistic locking makes competing transactions wait instead of fail later. That costs concurrency and brings the risk of lock timeouts and deadlocks that must be handled.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-045",
+    "question": "A Java program uses auto-commit mode and runs SELECT ... FOR UPDATE on a row. When is the lock released?",
+    "options": [
+      "Immediately when the statement completes, because auto-commit commits right away",
+      "When the connection is closed",
+      "When the next statement runs",
+      "Never; it stays until the server restarts"
+    ],
+    "answer": 0,
+    "explanation": "In auto-commit mode the statement is its own transaction, so the lock disappears when the statement finishes. To hold the lock while you work, disable auto-commit and keep the transaction open.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-046",
+    "question": "What is printed?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.concurrent.locks.ReentrantLock;\n\npublic class Example {\n    public static void main(String[] args) {\n        ReentrantLock lock = new ReentrantLock();\n        lock.lock();\n        lock.lock();\n        System.out.print(lock.getHoldCount() + \" \");\n        lock.unlock();\n        System.out.print(lock.isLocked() + \" \");\n        lock.unlock();\n        System.out.println(lock.isLocked());\n    }\n}",
+    "options": [
+      "1 false false",
+      "2 true false",
+      "2 false false",
+      "2 true true"
+    ],
+    "answer": 1,
+    "explanation": "The same thread acquires the lock twice, so the hold count is 2. After the first unlock the lock is still held, and only the second unlock releases it.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-047",
+    "question": "What happens when this code is compiled with Java 17?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.concurrent.TimeUnit;\nimport java.util.concurrent.locks.ReentrantLock;\n\npublic class Example {\n    public static void main(String[] args) {\n        ReentrantLock lock = new ReentrantLock();\n        if (lock.tryLock(1, TimeUnit.SECONDS)) {\n            lock.unlock();\n        }\n        System.out.println(\"done\");\n    }\n}",
+    "options": [
+      "It compiles and prints done",
+      "It compiles but throws IllegalMonitorStateException",
+      "Compile-time error: unreported checked exception InterruptedException",
+      "Compile-time error: tryLock does not exist"
+    ],
+    "answer": 2,
+    "explanation": "tryLock(long, TimeUnit) declares the checked InterruptedException. main neither catches nor declares it, so the compiler rejects the code.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-048",
+    "question": "What does the two-phase locking (2PL) protocol require?",
+    "options": [
+      "All locks are taken before any data is read",
+      "Every lock is released immediately after each operation",
+      "Locks are never released",
+      "A transaction acquires locks in a growing phase and, once it releases its first lock, it may not acquire any new lock"
+    ],
+    "answer": 3,
+    "explanation": "2PL separates a growing phase from a shrinking phase. Strict 2PL, used by many databases, holds write locks until commit, which also prevents dirty reads and dirty writes.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-049",
+    "question": "In Hibernate, what is the effect of a bulk JPQL statement such as UPDATE Item i SET i.price = 0 on the @Version attribute by default?",
+    "options": [
+      "The version is not incremented, because bulk updates bypass the persistence context and entity versioning unless a versioned update is requested",
+      "The version is incremented for every row automatically",
+      "The statement fails with an OptimisticLockException",
+      "The version column is dropped"
+    ],
+    "answer": 0,
+    "explanation": "Bulk updates execute directly in the database and do not go through the entity lifecycle. Unless you add the version increment yourself (or use a versioned update), optimistic checks of other sessions will not notice the change.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-050",
+    "question": "Which Spring exception commonly wraps an optimistic lock failure thrown by the persistence layer?",
+    "options": [
+      "DataSourceLookupFailureException",
+      "ObjectOptimisticLockingFailureException",
+      "TransactionTimedOutException",
+      "BeanCreationException"
+    ],
+    "answer": 1,
+    "explanation": "Spring translates JPA and Hibernate optimistic lock errors into ObjectOptimisticLockingFailureException, a subclass of OptimisticLockingFailureException, so callers can catch it uniformly.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-051",
+    "question": "Funds are transferred between two accounts, and concurrent transfers in opposite directions can occur. Which implementation avoids deadlocks?",
+    "options": [
+      "Lock the source account first, then the target account",
+      "Lock the target account first, then the source account",
+      "Lock both accounts in ascending order of account id, regardless of the transfer direction",
+      "Lock the account that has the larger balance first"
+    ],
+    "answer": 2,
+    "explanation": "A fixed global order means two opposite transfers both try the lower id first, so one simply waits for the other. Ordering by transfer direction or balance can still produce a cycle.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-052",
+    "question": "Which statement about deadlock detection versus lock timeouts is correct?",
+    "options": [
+      "A timeout proves that a deadlock exists",
+      "Deadlock detection works only for table locks",
+      "Timeouts always find the exact cycle",
+      "Detection finds a wait-for cycle and aborts a victim quickly, while a timeout simply gives up after a fixed wait and may fire even when there is no deadlock"
+    ],
+    "answer": 3,
+    "explanation": "A transaction can wait long because of a slow holder, not a cycle. Timeouts are therefore a blunt tool, whereas detection identifies real cycles.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-053",
+    "question": "In MySQL InnoDB at Repeatable Read, an UPDATE uses a WHERE condition on a column without an index. What is a typical consequence?",
+    "options": [
+      "The statement may lock many or all scanned rows, which can block other transactions and increase deadlock risk",
+      "Only the matching rows are ever locked",
+      "No locks are taken",
+      "The statement is rejected"
+    ],
+    "answer": 0,
+    "explanation": "Without an index InnoDB scans the table and locks the rows it examines. Adding a suitable index narrows the locked set and improves concurrency.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-054",
+    "question": "A seat reservation must grant a seat to exactly one buyer, and expensive payment work happens between choosing the seat and confirming it, which must not be repeated on conflict. Which approach fits best?",
+    "options": [
+      "Optimistic locking only, accepting failure after payment",
+      "Pessimistic locking (or an explicit reservation row) taken before the costly work",
+      "No locking, relying on luck",
+      "Read Uncommitted"
+    ],
+    "answer": 1,
+    "explanation": "When conflicts would waste expensive work, it is cheaper to wait for the lock up front. Optimistic locking would detect the conflict only after the work was done.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-055",
+    "question": "When does the JPA provider normally perform the version check of optimistic locking?",
+    "options": [
+      "When the entity is first loaded",
+      "When the entity is garbage collected",
+      "When the update is flushed to the database, because the version is part of the UPDATE statement's WHERE clause (and the lock modes OPTIMISTIC and OPTIMISTIC_FORCE_INCREMENT verify it at commit)",
+      "Only when the application calls an explicit check method"
+    ],
+    "answer": 2,
+    "explanation": "The check happens at write time, usually at flush or commit, so the exception may appear later than the line of code that changed the entity.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-056",
+    "question": "With Spring Data JPA, how does the framework usually decide that an entity with a wrapper-typed @Version attribute (for example Long) is new when save is called?",
+    "options": [
+      "It always treats the entity as existing",
+      "It checks whether the id is non-zero",
+      "It checks whether the entity class is annotated with @Table",
+      "It treats the entity as new when the version attribute is null"
+    ],
+    "answer": 3,
+    "explanation": "For entities with a versioned wrapper type, a null version means the entity has never been persisted. If the version were a primitive, the framework falls back to checking the id.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-057",
+    "question": "Which SQL fragment completes the code so that the selected row is locked until the transaction ends?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.sql.*;\n\npublic class Example {\n    static int balance(Connection c, int id) throws SQLException {\n        c.setAutoCommit(false);\n        String sql = \"SELECT balance FROM account WHERE id = ? ____\";\n        try (PreparedStatement ps = c.prepareStatement(sql)) {\n            ps.setInt(1, id);\n            try (ResultSet rs = ps.executeQuery()) {\n                rs.next();\n                return rs.getInt(1);\n            }\n        }\n    }\n\n    public static void main(String[] args) { }\n}",
+    "options": ["FOR UPDATE", "LOCK ROW", "WITH LOCK", "HOLD"],
+    "answer": 0,
+    "explanation": "FOR UPDATE is the standard locking clause supported by most databases. The other fragments are not valid SQL locking syntax.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-058",
+    "question": "How do the typical failure modes differ between optimistic and pessimistic locking?",
+    "options": [
+      "Both fail only by deadlocks",
+      "Optimistic locking fails with a conflict exception when saving, while pessimistic locking makes others wait and can end in lock timeouts or deadlocks",
+      "Optimistic locking waits for locks, while pessimistic locking never fails",
+      "Neither can fail"
+    ],
+    "answer": 1,
+    "explanation": "Optimistic conflicts show up late as failed writes that need a retry. Pessimistic conflicts show up early as waiting, with timeouts or deadlocks as the failure outcomes.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-059",
+    "question": "Assume Java 17 and the H2 driver on the classpath. What is printed?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.sql.*;\n\npublic class Example {\n    public static void main(String[] args) throws SQLException {\n        try (Connection c = DriverManager.getConnection(\"jdbc:h2:mem:t59\");\n             Statement s = c.createStatement()) {\n            s.execute(\"CREATE TABLE item(id INT PRIMARY KEY, name VARCHAR(20), version INT)\");\n            s.execute(\"INSERT INTO item VALUES (1, 'a', 1)\");\n            String sql = \"UPDATE item SET name = 'b', version = version + 1 WHERE id = 1 AND version = 1\";\n            int r1 = s.executeUpdate(sql);\n            int r2 = s.executeUpdate(sql);\n            System.out.println(r1 + \" \" + r2);\n        }\n    }\n}",
+    "options": ["1 1", "0 0", "1 0", "0 1"],
+    "answer": 2,
+    "explanation": "The first update matches version 1 and raises it to 2. The identical second statement still requires version 1, so it matches no rows and returns 0.",
+    "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-locks-and-optimistic-concurrency-060",
+    "question": "Which rule should a developer remember when choosing between locking strategies?",
+    "options": [
+      "Always use pessimistic locks because they never cause problems",
+      "Use optimistic locking only for read-only data",
+      "Use no locking when a framework is present",
+      "Use optimistic locking for low-conflict, read-heavy work and be ready to retry; use pessimistic locks for high-conflict or costly-to-repeat work, with consistent lock ordering and short transactions"
+    ],
+    "answer": 3,
+    "explanation": "The choice depends on contention and the cost of a conflict. Optimistic locking needs retry handling, while pessimistic locking needs short transactions and a consistent lock order to limit waiting and deadlocks.",
+    "subtopic": "Locks and optimistic concurrency"
+  }
+]
