@@ -2293,5 +2293,750 @@
     "answer": 3,
     "explanation": "The choice depends on contention and the cost of a conflict. Optimistic locking needs retry handling, while pessimistic locking needs short transactions and a consistent lock order to limit waiting and deadlocks.",
     "subtopic": "Locks and optimistic concurrency"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-001",
+    "question": "What is the main drawback of OFFSET-based pagination on a large table when the offset is big?",
+    "options": [
+      "The database must read and discard all skipped rows, so the cost grows with the offset",
+      "It always returns rows in random order",
+      "It cannot be combined with ORDER BY",
+      "It locks the whole table until the last page is read"
+    ],
+    "answer": 0,
+    "explanation": "With OFFSET n the database still has to produce and throw away the first n rows before returning the page. Deep pages therefore get slower and slower, which is why keyset pagination is preferred for large data.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-002",
+    "question": "Why must a paginated query have a deterministic ORDER BY?",
+    "options": [
+      "The database sorts results by primary key automatically",
+      "ORDER BY slows pagination, so it should be omitted",
+      "Without a deterministic ORDER BY the row order is unspecified, so pages can overlap or miss rows",
+      "ORDER BY is required only for the first page"
+    ],
+    "answer": 2,
+    "explanation": "SQL gives no guaranteed row order without ORDER BY. Two executions of the same query can return rows in different orders, so consecutive pages may repeat or skip rows.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-003",
+    "question": "Which query uses the SQL:2008 standard syntax to skip 20 rows and return the next 10?",
+    "options": [
+      "SELECT * FROM t ORDER BY id SKIP 20 TAKE 10",
+      "SELECT * FROM t ORDER BY id OFFSET 20 ROWS FETCH NEXT 10 ROWS ONLY",
+      "SELECT * FROM t ORDER BY id PAGE 3 SIZE 10",
+      "SELECT * FROM t ORDER BY id BETWEEN 20 AND 30"
+    ],
+    "answer": 1,
+    "explanation": "OFFSET ... ROWS FETCH NEXT ... ROWS ONLY is the standard form, supported by PostgreSQL, Oracle 12c+, SQL Server 2012+, and others. The other forms are not valid SQL.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-004",
+    "question": "In MySQL, with a fixed ORDER BY, which rows (1-based positions) does LIMIT 10 OFFSET 20 return?",
+    "options": [
+      "Rows 20 to 29",
+      "Rows 11 to 20",
+      "Rows 21 to 31",
+      "Rows 21 to 30"
+    ],
+    "answer": 3,
+    "explanation": "OFFSET 20 skips the first 20 rows, so the result starts at row 21, and LIMIT 10 returns ten rows, which are rows 21 through 30.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-005",
+    "question": "What is printed?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "public class Example {\n    public static void main(String[] args) {\n        int page = 3;\n        int size = 25;\n        int offset = (page - 1) * size;\n        System.out.println(offset + \" \" + size);\n    }\n}",
+    "options": ["50 25", "75 25", "25 25", "60 25"],
+    "answer": 0,
+    "explanation": "With 1-based page numbers the offset is (page - 1) * size = 2 * 25 = 50. Using page * size would skip one page too many.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-006",
+    "question": "What is keyset (seek) pagination?",
+    "options": [
+      "Skipping rows with a large OFFSET value",
+      "Loading all rows into memory and slicing them",
+      "Using the sort key of the last row of the previous page in the WHERE clause to fetch the next page",
+      "Assigning a numeric key to every page"
+    ],
+    "answer": 2,
+    "explanation": "Keyset pagination remembers the last key seen, for example WHERE id > ? ORDER BY id LIMIT ?, so the database can seek directly to the next rows instead of skipping a counted offset.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-007",
+    "question": "Which is a main advantage of keyset pagination over offset pagination on large, changing tables?",
+    "options": [
+      "It allows jumping directly to any page number",
+      "It seeks through an index so the cost stays roughly constant, and pages do not shift when rows are inserted or deleted before the current position",
+      "It does not need ORDER BY",
+      "It works efficiently without any index"
+    ],
+    "answer": 1,
+    "explanation": "Because the next page is defined by the last seen key, earlier inserts or deletes do not move the boundary. An index on the sort key lets the database seek directly instead of scanning skipped rows.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-008",
+    "question": "What is a typical limitation of keyset pagination?",
+    "options": [
+      "It cannot use indexes",
+      "It always returns duplicate rows",
+      "It requires a table lock",
+      "Jumping directly to an arbitrary page number is difficult, since you need the key of the preceding row"
+    ],
+    "answer": 3,
+    "explanation": "Keyset pagination moves forward (or backward) from a known key. Random access such as 'go to page 57' is not natural, which is why UIs with page-number links often still use offset.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-009",
+    "question": "This code simulates a keyset query. What is printed?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\npublic class Example {\n    public static void main(String[] args) {\n        List<Integer> ids = List.of(1, 3, 5, 7, 9, 11);\n        int last = 5;\n        int limit = 2;\n        List<Integer> page = ids.stream()\n                .filter(id -> id > last)\n                .limit(limit)\n                .collect(Collectors.toList());\n        System.out.println(page);\n    }\n}",
+    "options": ["[7, 9]", "[5, 7]", "[3, 5]", "[7, 9, 11]"],
+    "answer": 0,
+    "explanation": "The filter keeps only ids greater than the last seen id 5, which gives 7, 9, 11. limit(2) keeps the first two, so the page is [7, 9].",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-010",
+    "question": "What does Statement.setFetchSize(int) do in JDBC?",
+    "options": [
+      "Limits the total number of rows the query may return",
+      "Sets the offset of the first returned row",
+      "Gives the driver a hint about how many rows to retrieve from the database per round trip",
+      "Sets how many statements are collected in a batch"
+    ],
+    "answer": 2,
+    "explanation": "Fetch size is only a hint for how many rows are transferred at a time while iterating the ResultSet. It does not limit the result, unlike setMaxRows or a LIMIT clause.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-011",
+    "question": "Which method call completes the code so that each parameter set is queued for batch execution?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.sql.*;\n\npublic class Example {\n    static void insert(Connection c, int[] ids) throws SQLException {\n        try (PreparedStatement ps = c.prepareStatement(\"INSERT INTO t(id) VALUES (?)\")) {\n            for (int id : ids) {\n                ps.setInt(1, id);\n                ps.____();\n            }\n            ps.executeBatch();\n        }\n    }\n\n    public static void main(String[] args) { }\n}",
+    "options": ["executeBatch", "addBatch", "addStatement", "queue"],
+    "answer": 1,
+    "explanation": "addBatch() adds the current parameter set to the statement's batch. Nothing is sent for execution until executeBatch() is called.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-012",
+    "question": "What does PreparedStatement.executeBatch() return?",
+    "options": ["int", "boolean", "ResultSet", "int[]"],
+    "answer": 3,
+    "explanation": "executeBatch() returns an int array with one entry per command in the batch, holding the update count, or Statement.SUCCESS_NO_INFO when the driver cannot report a count.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-013",
+    "question": "Assume Java 17 and the H2 driver on the classpath, whose batch update counts are 1 per insert. What is printed?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.sql.*;\n\npublic class Example {\n    public static void main(String[] args) throws SQLException {\n        try (Connection c = DriverManager.getConnection(\"jdbc:h2:mem:t13\");\n             Statement s = c.createStatement()) {\n            s.execute(\"CREATE TABLE t(id INT PRIMARY KEY)\");\n            try (PreparedStatement ps = c.prepareStatement(\"INSERT INTO t VALUES (?)\")) {\n                for (int id = 1; id <= 3; id++) {\n                    ps.setInt(1, id);\n                    ps.addBatch();\n                }\n                int[] r = ps.executeBatch();\n                System.out.println(r.length + \" \" + r[0]);\n            }\n        }\n    }\n}",
+    "options": ["3 1", "1 3", "3 3", "1 1"],
+    "answer": 0,
+    "explanation": "Three parameter sets were added, so the returned array has length 3. Each insert affects one row, so the first count is 1.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-014",
+    "question": "Why is JDBC batching usually faster than executing the same statements one by one?",
+    "options": [
+      "The database skips constraint checks for batched rows",
+      "Batched statements bypass the transaction log",
+      "Several statements are sent together, which reduces network round trips and per-statement overhead",
+      "The server runs the batch in parallel threads"
+    ],
+    "answer": 2,
+    "explanation": "The main saving comes from fewer round trips between application and database. Constraints, logging, and ordering still apply to every row.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-015",
+    "question": "Which statement about batches and auto-commit is correct?",
+    "options": [
+      "Auto-commit guarantees the whole batch commits atomically",
+      "Auto-commit should be turned off so the batch is committed or rolled back as one unit, because batch behavior in auto-commit mode is driver-dependent",
+      "Auto-commit makes executeBatch always throw an exception",
+      "Auto-commit is required for batches to work"
+    ],
+    "answer": 1,
+    "explanation": "The JDBC specification recommends disabling auto-commit for batches. That way you decide when to commit and can roll back the whole batch if something fails.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-016",
+    "question": "Which exception is thrown when one of the commands in a JDBC batch fails?",
+    "options": [
+      "BatchFailedException",
+      "SQLBatchException",
+      "SQLTimeoutException",
+      "BatchUpdateException"
+    ],
+    "answer": 3,
+    "explanation": "BatchUpdateException extends SQLException and carries the update counts of the commands processed so far, available through getUpdateCounts().",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-017",
+    "question": "In Hibernate, which identifier generation strategy disables JDBC batching of inserts because the id is only known after each insert runs?",
+    "options": [
+      "IDENTITY",
+      "SEQUENCE with allocationSize 50",
+      "TABLE with pooled ids",
+      "An application-assigned UUID"
+    ],
+    "answer": 0,
+    "explanation": "With IDENTITY the database generates the id during the insert, so Hibernate must execute each insert immediately to learn it. Sequence-based or application-assigned ids allow batching.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-018",
+    "question": "What is printed?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\npublic class Example {\n    public static void main(String[] args) {\n        List<Integer> page = IntStream.rangeClosed(1, 10)\n                .skip(4)\n                .limit(3)\n                .boxed()\n                .collect(Collectors.toList());\n        System.out.println(page);\n    }\n}",
+    "options": ["[4, 5, 6]", "[1, 2, 3]", "[5, 6, 7]", "[5, 6, 7, 8]"],
+    "answer": 2,
+    "explanation": "skip(4) discards 1 to 4, so the stream continues at 5, and limit(3) keeps 5, 6, and 7. This mirrors OFFSET 4 LIMIT 3 in SQL.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-019",
+    "question": "This loop models flushing a batch every 1000 records. How many flushes happen for 2500 records?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "public class Example {\n    public static void main(String[] args) {\n        int total = 2500;\n        int size = 1000;\n        int batches = 0;\n        int pending = 0;\n        for (int i = 1; i <= total; i++) {\n            pending++;\n            if (pending == size) {\n                batches++;\n                pending = 0;\n            }\n        }\n        if (pending > 0) {\n            batches++;\n        }\n        System.out.println(batches);\n    }\n}",
+    "options": ["2", "3", "4", "25"],
+    "answer": 1,
+    "explanation": "Two full batches of 1000 are flushed inside the loop, and the final 500 pending records need one more flush after the loop, giving 3. Forgetting that last flush is a common bug.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-020",
+    "question": "Why is it better to execute a large import in moderate chunks (for example 500 to 5000 rows) rather than one giant batch?",
+    "options": [
+      "Databases reject batches larger than one row",
+      "Chunks are required to guarantee atomicity",
+      "Large batches cannot use PreparedStatement",
+      "One huge batch can exhaust client and server memory and hold locks and log space for a long time"
+    ],
+    "answer": 3,
+    "explanation": "Very large batches grow memory use, increase lock duration, and make failures expensive. Moderate chunks keep resource use bounded and are easier to retry.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-021",
+    "question": "Pseudocode convention: the list is sorted ascending, OFFSET skips that many rows, and the new item NEW sorts before A. What does PRINT output?",
+    "codeLanguage": "pseudocode",
+    "codeFileName": "Pseudocode.txt",
+    "code": "items = [A, B, C, D, E, F]\npageSize = 3\npage1 = rows at OFFSET 0 with size pageSize   -- A, B, C\nINSERT item NEW\npage2 = rows at OFFSET 3 with size pageSize\nPRINT page2",
+    "options": ["C, D, E", "D, E, F", "B, C, D", "A, B, C"],
+    "answer": 0,
+    "explanation": "After NEW is inserted the order is NEW, A, B, C, D, E, F. Skipping three rows leaves C, D, E, so C appears on both pages. This is the duplicate problem of offset pagination on changing data.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-022",
+    "question": "Posts are paged by created_at, which is not unique. Which ordering makes keyset pagination stable?",
+    "options": [
+      "ORDER BY created_at",
+      "ORDER BY id DESC, created_at",
+      "ORDER BY created_at, id",
+      "ORDER BY RANDOM()"
+    ],
+    "answer": 2,
+    "explanation": "Keyset pagination needs a total order. Adding a unique column such as id as a tiebreaker ensures rows with equal created_at always sort the same way, so none are skipped or repeated.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-023",
+    "question": "Assume a database that supports row-value comparison, such as PostgreSQL or MySQL. Which operator completes the query for the next page in ascending order?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "public class Example {\n    static final String NEXT_PAGE =\n            \"SELECT id, created_at FROM post \"\n          + \"WHERE (created_at, id) ____ (?, ?) \"\n          + \"ORDER BY created_at, id LIMIT ?\";\n\n    public static void main(String[] args) {\n        System.out.println(NEXT_PAGE);\n    }\n}",
+    "options": ["<", ">", "<>", "="],
+    "answer": 1,
+    "explanation": "For ascending order the next page contains rows strictly after the last seen (created_at, id) pair, so the comparison is greater than. Using greater-or-equal would repeat the last row.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-024",
+    "question": "In Spring Data JPA, which rows (1-based positions in the sorted result) does PageRequest.of(2, 10) request?",
+    "options": [
+      "Rows 11 to 20",
+      "Rows 20 to 29",
+      "Rows 1 to 10",
+      "Rows 21 to 30"
+    ],
+    "answer": 3,
+    "explanation": "PageRequest page indexes are zero-based, so index 2 is the third page. With size 10 it covers rows 21 to 30, a common off-by-one trap.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-025",
+    "question": "How does Spring Data's Slice differ from Page?",
+    "options": [
+      "Slice avoids the extra count query because it only checks whether a further slice exists",
+      "Slice always returns every row",
+      "Slice always includes the total number of elements",
+      "Slice works only with keyset pagination"
+    ],
+    "answer": 0,
+    "explanation": "A Page needs the total count, which costs an extra COUNT query. A Slice typically fetches one extra row to know whether a next slice exists, which is cheaper for 'load more' interfaces.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-026",
+    "question": "Returning a Page<T> from a repository usually costs one additional query. Which one?",
+    "options": [
+      "A second SELECT that locks the rows",
+      "A DELETE of the previous page",
+      "A COUNT query that computes the total number of elements",
+      "A query against the information schema"
+    ],
+    "answer": 2,
+    "explanation": "To report total elements and total pages, the framework runs a COUNT query besides the page query. On large tables this count can be expensive.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-027",
+    "question": "What is printed?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "public class Example {\n    public static void main(String[] args) {\n        int total = 95;\n        int size = 10;\n        int pages = (total + size - 1) / size;\n        System.out.println(pages);\n    }\n}",
+    "options": ["9", "10", "11", "95"],
+    "answer": 1,
+    "explanation": "The expression (total + size - 1) / size is integer ceiling division: (95 + 9) / 10 = 10. Plain total / size would give 9 and drop the last partial page.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-028",
+    "question": "What is printed?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "public class Example {\n    public static void main(String[] args) {\n        System.out.println(Math.ceil(95 / 10));\n    }\n}",
+    "options": ["10.0", "10", "9", "9.0"],
+    "answer": 3,
+    "explanation": "95 / 10 is integer division and equals 9 before Math.ceil is called. Math.ceil returns a double, so the output is 9.0. The fix is to divide using a double, for example 95 / 10.0.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-029",
+    "question": "What does Statement.setMaxRows(10) do?",
+    "options": [
+      "It caps the rows the ResultSet returns, silently dropping any extra rows, and provides no offset",
+      "It throws an SQLException when more than 10 rows match",
+      "It skips the first 10 rows",
+      "It sets the batch size to 10"
+    ],
+    "answer": 0,
+    "explanation": "setMaxRows limits how many rows the ResultSet can contain and the excess is silently ignored. It cannot express an offset, so it is not a replacement for proper pagination.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-030",
+    "question": "Pages are 1-based. Which expression completes the code so that page 2 with size 5 skips the correct number of rows?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.sql.*;\n\npublic class Example {\n    static void load(Connection c, int page, int size) throws SQLException {\n        String sql = \"SELECT id FROM t ORDER BY id LIMIT ? OFFSET ?\";\n        try (PreparedStatement ps = c.prepareStatement(sql)) {\n            ps.setInt(1, size);\n            ps.setInt(2, ____);\n            try (ResultSet rs = ps.executeQuery()) {\n                while (rs.next()) { }\n            }\n        }\n    }\n\n    public static void main(String[] args) { }\n}",
+    "options": ["page * size", "size - page", "(page - 1) * size", "page - 1"],
+    "answer": 2,
+    "explanation": "For 1-based pages the number of rows to skip is (page - 1) * size. Using page * size would skip one page too many.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-031",
+    "question": "Which query returns the first 10 rows ordered by id in Oracle 12c or later?",
+    "options": [
+      "SELECT * FROM emp ORDER BY id LIMIT 10",
+      "SELECT * FROM emp ORDER BY id FETCH FIRST 10 ROWS ONLY",
+      "SELECT TOP 10 * FROM emp ORDER BY id",
+      "SELECT * FROM emp ORDER BY id LIMIT 0, 10"
+    ],
+    "answer": 1,
+    "explanation": "Oracle 12c introduced the standard FETCH FIRST n ROWS ONLY clause. LIMIT belongs to MySQL and PostgreSQL, and TOP belongs to SQL Server.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-032",
+    "question": "Which clause is mandatory when using OFFSET ... FETCH in SQL Server 2012 or later?",
+    "options": [
+      "A WHERE clause",
+      "A primary key on the table",
+      "A TOP clause",
+      "An ORDER BY clause"
+    ],
+    "answer": 3,
+    "explanation": "In SQL Server, OFFSET and FETCH are part of the ORDER BY clause, so using them without ORDER BY is a syntax error.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-033",
+    "question": "In Oracle, what does SELECT * FROM emp WHERE ROWNUM > 10 return?",
+    "options": [
+      "No rows",
+      "The rows after the first 10",
+      "All rows",
+      "A syntax error"
+    ],
+    "answer": 0,
+    "explanation": "ROWNUM is assigned as rows are produced. The first candidate row gets ROWNUM 1, fails the condition, and is discarded, so the next candidate also gets 1 and the counter never reaches 11.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-034",
+    "question": "What does the MySQL Connector/J option rewriteBatchedStatements=true do?",
+    "options": [
+      "It disables JDBC batching",
+      "It turns on auto-commit",
+      "It lets the driver rewrite batched INSERTs into multi-row statements, reducing round trips",
+      "It rewrites SELECT queries to use LIMIT"
+    ],
+    "answer": 2,
+    "explanation": "Without this option Connector/J may send each batched statement separately. With it, compatible inserts are combined into fewer, larger statements, which often speeds up batches considerably.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-035",
+    "question": "With the PostgreSQL JDBC driver a developer sets fetchSize to 1000 on a huge SELECT, yet the whole result is still loaded into memory. What is a likely cause?",
+    "options": [
+      "fetchSize can be set only on Statement, not PreparedStatement",
+      "Cursor-based fetching works only when auto-commit is off and the result set is forward-only, so with auto-commit on the full result is loaded",
+      "The driver always ignores fetchSize",
+      "PostgreSQL requires ORDER BY for fetching in pieces"
+    ],
+    "answer": 1,
+    "explanation": "The PostgreSQL driver uses a server-side cursor only inside a transaction (auto-commit off) with a forward-only result set. Otherwise it reads the entire result at once despite the fetch size.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-036",
+    "question": "Which PostgreSQL statement inserts a row or updates it when the key already exists, and fits well inside a batch?",
+    "options": [
+      "INSERT INTO t(id, v) VALUES (?, ?) ON DUPLICATE KEY UPDATE v = VALUES(v)",
+      "MERGE INTO t USING DUAL ON (id = ?)",
+      "REPLACE INTO t(id, v) VALUES (?, ?)",
+      "INSERT INTO t(id, v) VALUES (?, ?) ON CONFLICT (id) DO UPDATE SET v = EXCLUDED.v"
+    ],
+    "answer": 3,
+    "explanation": "ON CONFLICT ... DO UPDATE is PostgreSQL's upsert syntax. ON DUPLICATE KEY UPDATE and REPLACE INTO are MySQL forms, and MERGE with DUAL is Oracle style.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-037",
+    "question": "A BatchUpdateException is thrown from executeBatch(). Which handling is correct?",
+    "options": [
+      "Inspect getUpdateCounts() to see how far the driver got, then roll back or handle the remaining items deliberately, remembering that continuing after a failure is driver-dependent",
+      "Assume the batch was committed partially and move on",
+      "Retry the exact same batch immediately without changes",
+      "The exception cannot be caught"
+    ],
+    "answer": 0,
+    "explanation": "Drivers differ: some stop at the first failure, others process the rest. The update counts show the outcome, and with manual transactions the safe default is to roll back and decide how to retry.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-038",
+    "question": "Assume Java 17 and the H2 driver on the classpath. The third insert violates the primary key. What is printed?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.sql.*;\n\npublic class Example {\n    public static void main(String[] args) throws SQLException {\n        try (Connection c = DriverManager.getConnection(\"jdbc:h2:mem:t38\");\n             Statement s = c.createStatement()) {\n            s.execute(\"CREATE TABLE t(id INT PRIMARY KEY)\");\n            c.setAutoCommit(false);\n            try (PreparedStatement ps = c.prepareStatement(\"INSERT INTO t VALUES (?)\")) {\n                for (int id : new int[] {1, 2, 2}) {\n                    ps.setInt(1, id);\n                    ps.addBatch();\n                }\n                try {\n                    ps.executeBatch();\n                } catch (BatchUpdateException e) {\n                    System.out.print(\"failed \");\n                }\n                c.rollback();\n            }\n            ResultSet rs = s.executeQuery(\"SELECT COUNT(*) FROM t\");\n            rs.next();\n            System.out.println(rs.getInt(1));\n        }\n    }\n}",
+    "options": ["failed 2", "0", "failed 0", "failed 3"],
+    "answer": 2,
+    "explanation": "The duplicate id makes the batch fail, so failed is printed. Because auto-commit was off, rollback() discards every insert of the batch, leaving zero rows.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-039",
+    "question": "Pseudocode: MOD is the remainder. What values are printed, in order, separated by spaces?",
+    "codeLanguage": "pseudocode",
+    "codeFileName": "Pseudocode.txt",
+    "code": "records = 7\nsize = 3\ncount = 0\nFOR i FROM 1 TO records\n    count = count + 1\n    IF i MOD size == 0 THEN\n        PRINT count\n        count = 0\n    END IF\nEND FOR\nIF count > 0 THEN\n    PRINT count\nEND IF",
+    "options": ["3 3 3", "3 3 1", "3 3 1 0", "7"],
+    "answer": 1,
+    "explanation": "The count reaches 3 at i = 3 and i = 6 and is printed and reset each time. After the loop one record is left over, so the final check prints 1.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-040",
+    "question": "How should 50 million old rows be deleted while avoiding long-held locks and a huge transaction log?",
+    "options": [
+      "Run one DELETE in a single transaction",
+      "Run TRUNCATE without checking dates",
+      "Read all ids into memory and delete them one by one in a single transaction",
+      "Delete in chunks of a few thousand rows per statement and commit after each chunk"
+    ],
+    "answer": 3,
+    "explanation": "Chunked deletes keep each transaction small, so locks are short and the log stays manageable. The job can also be paused or resumed. A single giant DELETE holds locks and log space until the end.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-041",
+    "question": "Two batch jobs update overlapping rows and occasionally deadlock. Which change helps most?",
+    "options": [
+      "Sort the items by primary key before updating so every job locks rows in the same order",
+      "Randomize the update order",
+      "Use the largest possible batch",
+      "Disable constraint checking"
+    ],
+    "answer": 0,
+    "explanation": "A consistent lock order prevents circular waits. Random order or bigger batches do not remove the cycle, and disabling constraints does not affect lock ordering.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-042",
+    "question": "Persisting 100,000 entities in one EntityManager causes an OutOfMemoryError. What helps?",
+    "options": [
+      "Call persist twice for each entity",
+      "Disable the transaction",
+      "Periodically call flush() and clear() to write pending changes and release the managed entities",
+      "Change every association to FetchType.EAGER"
+    ],
+    "answer": 2,
+    "explanation": "The persistence context keeps every managed entity in memory. Flushing sends pending SQL to the database and clearing detaches the entities, so memory stays bounded.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-043",
+    "question": "Which method completes the code so that memory use stays bounded during the import?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import jakarta.persistence.EntityManager;\nimport java.util.List;\n\npublic class Example {\n    static void save(EntityManager em, List<Object> items) {\n        int n = 0;\n        for (Object o : items) {\n            em.persist(o);\n            if (++n % 50 == 0) {\n                em.flush();\n                em.____();\n            }\n        }\n    }\n\n    public static void main(String[] args) { }\n}",
+    "options": ["detach", "clear", "close", "refresh"],
+    "answer": 1,
+    "explanation": "clear() detaches all managed entities after they were flushed, releasing memory. detach and refresh require an entity argument, and close() would end the EntityManager and break the loop.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-044",
+    "question": "What does the Hibernate setting hibernate.order_inserts=true help with?",
+    "options": [
+      "Sorting query results by id",
+      "Making generated ids ascending",
+      "Disabling JDBC batching",
+      "Grouping inserts of the same entity type together so JDBC batches stay large"
+    ],
+    "answer": 3,
+    "explanation": "When different entity types are persisted alternately, JDBC batches are split at every change of statement. Ordering inserts groups statements by entity, which keeps batches efficient.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-045",
+    "question": "Which SQL inserts two rows with a single statement in MySQL and PostgreSQL?",
+    "options": [
+      "INSERT INTO t(id, v) VALUES (1, 'a'), (2, 'b')",
+      "INSERT INTO t(id, v) VALUES (1, 'a') AND (2, 'b')",
+      "INSERT INTO t(id, v) VALUES (1, 'a'); (2, 'b')",
+      "INSERT INTO t(id, v) VALUES [1, 'a'], [2, 'b']"
+    ],
+    "answer": 0,
+    "explanation": "A multi-row VALUES list separates the row tuples with commas. It is an alternative or complement to JDBC batching because it sends fewer statements.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-046",
+    "question": "This loop simulates paging through 7 items with page size 3. What is printed?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\n\npublic class Example {\n    public static void main(String[] args) {\n        List<Integer> data = List.of(1, 2, 3, 4, 5, 6, 7);\n        int pages = 0;\n        int last = 0;\n        for (int off = 0; off < data.size(); off += 3) {\n            int end = Math.min(off + 3, data.size());\n            pages++;\n            last = data.subList(off, end).size();\n        }\n        System.out.println(pages + \" \" + last);\n    }\n}",
+    "options": ["2 3", "3 3", "3 1", "7 1"],
+    "answer": 2,
+    "explanation": "The offsets are 0, 3, and 6, giving three pages. On the last page end is capped at 7, so the sublist holds one element.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-047",
+    "question": "What happens when this code runs on Java 17?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\n\npublic class Example {\n    public static void main(String[] args) {\n        List<Integer> data = List.of(1, 2, 3, 4, 5);\n        System.out.println(data.subList(3, 6));\n    }\n}",
+    "options": [
+      "It prints [4, 5]",
+      "It throws IndexOutOfBoundsException at run time",
+      "Compile-time error",
+      "It prints [4, 5, null]"
+    ],
+    "answer": 1,
+    "explanation": "subList requires toIndex to be at most the list size. Here toIndex 6 exceeds the size 5, so an IndexOutOfBoundsException is thrown. Page boundaries must be capped with Math.min.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-048",
+    "question": "What happens when this code is compiled with Java 17?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.sql.*;\n\npublic class Example {\n    static int[] run(PreparedStatement ps) {\n        return ps.executeBatch();\n    }\n\n    public static void main(String[] args) {\n        System.out.println(\"x\");\n    }\n}",
+    "options": [
+      "It compiles and runs",
+      "It compiles but throws SQLException at run time",
+      "It compiles with a warning",
+      "Compile-time error: unreported exception SQLException"
+    ],
+    "answer": 3,
+    "explanation": "executeBatch() declares the checked exception SQLException. The method neither catches nor declares it, so the compiler rejects the code.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-049",
+    "question": "Why do many REST APIs return an opaque next-page cursor instead of a page number?",
+    "options": [
+      "It lets the server encode the last seen key, so the next request can use keyset pagination",
+      "It encrypts the response data",
+      "Page numbers cannot be sent over HTTP",
+      "It removes the need for authentication"
+    ],
+    "answer": 0,
+    "explanation": "A cursor token usually wraps the sort key of the last returned item. The server can then run an efficient keyset query and the client does not depend on a shifting page number.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-050",
+    "question": "Pseudocode convention: OFFSET n skips n rows of the current table. Which item is never shown on any page?",
+    "codeLanguage": "pseudocode",
+    "codeFileName": "Pseudocode.txt",
+    "code": "items = [1, 2, 3, 4, 5, 6]\npageSize = 2\npage1 = rows at OFFSET 0     -- 1, 2\nDELETE item 1\npage2 = rows at OFFSET 2\npage3 = rows at OFFSET 4",
+    "options": ["2", "4", "3", "6"],
+    "answer": 2,
+    "explanation": "After item 1 is deleted the table is 2, 3, 4, 5, 6. OFFSET 2 returns 4 and 5, and OFFSET 4 returns 6, so item 3 is skipped. Deleting rows before the current position shifts later rows forward in offset pagination.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-051",
+    "question": "Pages are ordered by id DESC, and ? is the last id of the previous page. Which predicate fetches the next page?",
+    "options": ["id > ?", "id < ?", "id >= ?", "id <> ?"],
+    "answer": 1,
+    "explanation": "In descending order the next rows have smaller ids than the last one seen. Using greater-or-equal would repeat the last row, and not-equal would also return the earlier pages.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-052",
+    "question": "A keyset query with ORDER BY created_at, id is slow on a big table. What is the most likely missing piece?",
+    "options": [
+      "More application threads",
+      "A larger page size",
+      "A bigger connection pool",
+      "A composite index on (created_at, id)"
+    ],
+    "answer": 3,
+    "explanation": "Keyset pagination relies on an index matching the sort and filter columns so the database can seek to the start position. Without it the database must scan and sort.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-053",
+    "question": "Hibernate logs a warning about applying pagination in memory when setMaxResults is combined with JOIN FETCH on a collection. What does it mean?",
+    "options": [
+      "Pagination is applied in memory after loading all matching rows, which can be very costly",
+      "The query failed and returned nothing",
+      "Pagination was applied twice",
+      "The database applied the limit with a gap lock"
+    ],
+    "answer": 0,
+    "explanation": "A collection fetch join multiplies rows per parent, so a SQL limit would cut parents in half. Hibernate therefore loads everything and paginates in memory. A common fix is to page the parent ids first and fetch the collections in a second query.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-054",
+    "question": "Which statement about committing a large job in chunks instead of one transaction is correct?",
+    "options": [
+      "Chunked commits give strict all-or-nothing atomicity for the whole job",
+      "Chunked commits always run slower",
+      "Chunked commits reduce lock and log pressure and allow restart, but earlier chunks stay committed if a later chunk fails",
+      "Chunked commits make isolation levels irrelevant"
+    ],
+    "answer": 2,
+    "explanation": "Each chunk is its own transaction. That limits resource use and lets you resume, but the whole job is no longer atomic, so the application must tolerate or compensate for partial completion.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-055",
+    "question": "What is printed?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.sql.Statement;\n\npublic class Example {\n    public static void main(String[] args) {\n        System.out.println(Statement.SUCCESS_NO_INFO + \" \" + Statement.EXECUTE_FAILED);\n    }\n}",
+    "options": ["0 -1", "-2 -3", "-1 -2", "2 3"],
+    "answer": 1,
+    "explanation": "SUCCESS_NO_INFO is -2 and EXECUTE_FAILED is -3. These values can appear in the array returned by executeBatch or in BatchUpdateException's update counts.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-056",
+    "question": "Which JDBC 4.2 method returns the update counts of a batch as long[]?",
+    "options": [
+      "executeBatch64",
+      "executeBigBatch",
+      "executeLongBatch",
+      "executeLargeBatch"
+    ],
+    "answer": 3,
+    "explanation": "JDBC 4.2 added executeLargeBatch, which returns long[] counts for statements that may affect more rows than an int can hold. Driver support is optional.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-057",
+    "question": "Which statement best summarizes good pagination practice?",
+    "options": [
+      "Use a deterministic ORDER BY with a unique tiebreaker; offset is fine for small sets, but prefer keyset pagination for deep or frequently changing data",
+      "Always use OFFSET regardless of table size",
+      "Skip ORDER BY to save time",
+      "Load the whole table and page in application memory"
+    ],
+    "answer": 0,
+    "explanation": "Stable pages need a total order. Offset is simple and fine for small or rarely changing data, whereas keyset avoids the deep-offset cost and shifting pages.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-058",
+    "question": "Which statement best summarizes safe batch processing in JDBC?",
+    "options": [
+      "Run batches in auto-commit mode and ignore errors",
+      "Use one single batch for millions of rows",
+      "Disable auto-commit, use moderately sized batches, handle BatchUpdateException, and roll back or retry deliberately",
+      "Open a new connection for every row"
+    ],
+    "answer": 2,
+    "explanation": "Manual transaction control, bounded batch sizes, and explicit failure handling give predictable behavior and good performance. Ignoring errors or opening a connection per row defeats the purpose of batching.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-059",
+    "question": "A developer pages through posts with the query below, but some rows are never returned. What is the bug?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "public class Example {\n    static final String NEXT_PAGE =\n            \"SELECT id, name FROM post WHERE id > ? ORDER BY name LIMIT 10\";\n\n    public static void main(String[] args) {\n        System.out.println(NEXT_PAGE);\n    }\n}",
+    "options": [
+      "LIMIT must come before ORDER BY",
+      "The filter column (id) differs from the sort column (name), so the last id does not define the next position in name order",
+      "id > ? must be id >= ?",
+      "ORDER BY is not allowed together with LIMIT"
+    ],
+    "answer": 1,
+    "explanation": "Keyset conditions must use the same columns and direction as the ORDER BY. Filtering by id while sorting by name drops rows whose id is smaller but whose name comes later.",
+    "subtopic": "Pagination and batch operations"
+  },
+  {
+    "id": "java-transactions-and-sql-pagination-and-batch-operations-060",
+    "question": "What is the state of a statement's command list after executeBatch() completes normally?",
+    "options": [
+      "The batch keeps all commands for reuse",
+      "It must be cleared by calling close()",
+      "It is cleared only if an exception occurred",
+      "The batch is reset to empty, so new commands must be added again before another executeBatch()"
+    ],
+    "answer": 3,
+    "explanation": "The JDBC specification says the statement's list of commands is reset to empty when executeBatch returns. Reusing the statement therefore means calling addBatch again, and clearBatch() can be used to discard commands that were not executed.",
+    "subtopic": "Pagination and batch operations"
   }
 ]
