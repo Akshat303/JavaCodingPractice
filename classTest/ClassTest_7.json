@@ -1,0 +1,455 @@
+[
+  {
+    "id": "java-mcq-001",
+    "question": "What is the primary reason a HashSet does not allow duplicate elements?",
+    "options": [
+      "It uses == to compare elements.",
+      "It uses hashCode() and equals() to determine equality.",
+      "It automatically sorts elements.",
+      "It stores elements using indexes."
+    ],
+    "answer": 1,
+    "explanation": "Internally, HashSet is backed by a HashMap where elements are stored as keys. When adding an element, it computes the element's hashCode() to find the appropriate bucket and uses equals() to verify whether an equal object already exists in that bucket, preventing duplicates.",
+    "topic": "Collections",
+    "difficulty": "Low"
+  },
+  {
+    "id": "java-mcq-002",
+    "question": "What will be the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Test.java",
+    "code": "class Parent {\n\n    void show() {\n\n        System.out.println(\"Parent\");\n\n    }\n\n}\n\n\nclass Child extends Parent {\n\n    void show() {\n\n        System.out.println(\"Child\");\n\n    }\n\n}\n\npublic class Test {\n\n    public static void main(String[] args) {\n\n        Parent p = new Child();\n\n        p.show();\n\n    }\n\n}",
+    "options": [
+      "Parent",
+      "Child",
+      "Compilation error",
+      "Runtime exception"
+    ],
+    "answer": 1,
+    "explanation": "This demonstrates runtime polymorphism (dynamic method dispatch). Although the reference variable p has type Parent, it points to an instance of Child at runtime. Because Child overrides show(), the JVM invokes Child's version of show() and prints Child.",
+    "topic": "Polymorphism",
+    "difficulty": "Low"
+  },
+  {
+    "id": "java-mcq-003",
+    "question": "Which statement about method overloading is correct?",
+    "options": [
+      "Return type alone can distinguish overloaded methods",
+      "Method name and parameter list must differ",
+      "Access modifier must differ",
+      "Static and non-static methods cannot be overloaded"
+    ],
+    "answer": 1,
+    "explanation": "In Java, overloaded methods share the same method name within the same class (or subclass) but must have different parameter lists (different number, types, or order of parameters). Note: While overloaded methods keep the same name and differ in their parameter list, option B is the intended answer among the choices provided; changing only the return type or access modifier causes a compilation error.",
+    "topic": "Polymorphism",
+    "difficulty": "Low"
+  },
+  {
+    "id": "java-mcq-004",
+    "question": "What happens here?",
+    "codeLanguage": "java",
+    "codeFileName": "A.java",
+    "code": "class A {\n\n    private void test() {\n\n        System.out.println(\"A\");\n\n    }\n\n}\n\nclass B extends A {\n\n    private void test() {\n\n        System.out.println(\"B\");\n\n    }\n\n}",
+    "options": [
+      "Compilation error because test() is overridden",
+      "B.test() overrides A.test()",
+      "Both methods are independent",
+      "Runtime exception"
+    ],
+    "answer": 2,
+    "explanation": "Private methods are not visible to subclasses and are not inherited. Therefore, defining private void test() in class B does not override A.test(); it simply declares a completely separate, independent method in class B.",
+    "topic": "Inheritance",
+    "difficulty": "Mid"
+  },
+  {
+    "id": "java-mcq-005",
+    "question": "Which member cannot be inherited by a subclass?",
+    "options": [
+      "Static method",
+      "Private method",
+      "Public method",
+      "Protected method"
+    ],
+    "answer": 1,
+    "explanation": "Private members (fields and methods) are accessible only within the class in which they are declared and are never inherited by subclasses. Public and protected members are inherited, and static methods are accessible/inherited (though hidden rather than overridden).",
+    "topic": "Inheritance",
+    "difficulty": "Low"
+  },
+  {
+    "id": "java-mcq-006",
+    "question": "What will be the output of the following code?",
+    "codeLanguage": "java",
+    "codeFileName": "Test.java",
+    "code": "class Test {\n\n    static int x = 10;\n\n    static {\n\n        x += 20;\n\n    }\n\n    public static void main(String[] args) {\n\n        System.out.println(x);\n\n    }\n\n}",
+    "options": [
+      "10",
+      "Compilation error",
+      "30",
+      "20"
+    ],
+    "answer": 2,
+    "explanation": "Static variables and static initializer blocks execute in textual order when the class is loaded, before main() runs. First, x is initialized to 10. Next, the static block adds 20 to x, making it 30. Finally, main() prints 30.",
+    "topic": "Static Members",
+    "difficulty": "Low"
+  },
+  {
+    "id": "java-mcq-007",
+    "question": "What will be the output of the following code?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "String s1 = new String(\"Java\");\n\nString s2 = \"Java\";\n\nSystem.out.println(s1 == s2);",
+    "options": [
+      "true",
+      "false",
+      "Compilation error",
+      "Runtime Error"
+    ],
+    "answer": 1,
+    "explanation": "s1 is created using new String(\"Java\"), which allocates a new String object on the heap outside the String Constant Pool. s2 refers to the interned literal \"Java\" in the String Pool. Since == compares object references and s1 and s2 point to different objects, the output is false.",
+    "topic": "String",
+    "difficulty": "Low"
+  },
+  {
+    "id": "java-mcq-008",
+    "question": "What will be the output of the following code?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "String a = \"Ja\";\n\nString b = \"va\";\n\nString c = a + b;\n\nSystem.out.println(c == \"Java\");",
+    "options": [
+      "true",
+      "false",
+      "Compilation error",
+      "Runtime Error"
+    ],
+    "answer": 1,
+    "explanation": "Because a and b are non-final variables, their concatenation (a + b) is evaluated at runtime, creating a new String object on the heap rather than referencing the compile-time literal \"Java\" in the String Pool. Therefore, c == \"Java\" compares two different references and prints false.",
+    "topic": "String",
+    "difficulty": "Mid"
+  },
+  {
+    "id": "java-mcq-009",
+    "question": "What will be the output of the following code?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "final String a = \"Ja\";\n\nfinal String b = \"va\";\n\nString c = a + b;\n\nSystem.out.println(c == \"Java\");",
+    "options": [
+      "true",
+      "false",
+      "Compilation error",
+      "Runtime Error"
+    ],
+    "answer": 0,
+    "explanation": "Since a and b are declared final and initialized with compile-time constants, the compiler treats a + b as a constant expression and evaluates it at compile time to the literal \"Java\". Thus, c points to the same pooled String literal as \"Java\", and c == \"Java\" evaluates to true.",
+    "topic": "String",
+    "difficulty": "Mid"
+  },
+  {
+    "id": "java-mcq-010",
+    "question": "What happens when HashMap exceeds its threshold?",
+    "options": [
+      "It is deleted",
+      "It throws an exception",
+      "It becomes immutable",
+      "It resizes and redistributes entries"
+    ],
+    "answer": 3,
+    "explanation": "When the number of entries in a HashMap exceeds its threshold (capacity * loadFactor), the HashMap doubles its internal bucket array capacity and rehashes (redistributes) existing entries across the new buckets to maintain fast lookup performance.",
+    "topic": "Collections",
+    "difficulty": "Low"
+  },
+  {
+    "id": "java-mcq-011",
+    "question": "If a.equals(b) returns true, what must be true?",
+    "options": [
+      "Their hash codes must differ",
+      "Their hash codes must be equal",
+      "Their references must be identical",
+      "They must have the same class"
+    ],
+    "answer": 1,
+    "explanation": "According to the general contract of Object.hashCode() and Object.equals(), if two objects are equal according to the equals(Object) method, calling hashCode() on each of the two objects must produce the same integer result.",
+    "topic": "OOP",
+    "difficulty": "Low"
+  },
+  {
+    "id": "java-mcq-012",
+    "question": "Can two unequal objects have the same hashCode?",
+    "options": [
+      "Never",
+      "Yes",
+      "Only in HashSet",
+      "Only in TreeMap"
+    ],
+    "answer": 1,
+    "explanation": "Yes. Because hashCode() returns a 32-bit integer, different objects can produce the same hash code (known as a hash collision). The hashCode/equals contract does not require unequal objects to have distinct hash codes.",
+    "topic": "OOP",
+    "difficulty": "Low"
+  },
+  {
+    "id": "java-mcq-013",
+    "question": "What happens if a HashMap key's fields used by hashCode() are modified after insertion?",
+    "options": [
+      "HashMap automatically relocates it",
+      "Lookup may fail",
+      "Compilation error",
+      "Key becomes null"
+    ],
+    "answer": 1,
+    "explanation": "HashMap places a key in a bucket based on its hashCode() at the time of insertion. If a field used in hashCode() changes later, get() or containsKey() computes a new hash code and searches a different bucket, causing lookup to fail and return null/false.",
+    "topic": "Collections",
+    "difficulty": "Mid"
+  },
+  {
+    "id": "java-mcq-014",
+    "question": "Is finally executed if System.exit(0) is called?",
+    "options": [
+      "Yes",
+      "No",
+      "Only with checked exceptions",
+      "Depends on JVM"
+    ],
+    "answer": 1,
+    "explanation": "Calling System.exit(0) terminates the currently running Java Virtual Machine immediately. Because the JVM shuts down abruptly, any remaining code—including the finally block—is not executed.",
+    "topic": "Exception Handling",
+    "difficulty": "Low"
+  },
+  {
+    "id": "java-mcq-015",
+    "question": "What is the difference between throw and throws?",
+    "options": [
+      "They are identical",
+      "throw declares exceptions; throws creates exceptions",
+      "throw actually throws an exception; throws declares possible exceptions",
+      "throws can only be used inside catch"
+    ],
+    "answer": 2,
+    "explanation": "The throw keyword is used inside a method or block to explicitly throw a single exception instance. The throws keyword is used in a method signature to declare the exceptions that the method might throw to its caller.",
+    "topic": "Exception Handling",
+    "difficulty": "Low"
+  },
+  {
+    "id": "java-mcq-016",
+    "question": "Where are objects generally allocated?",
+    "options": [
+      "Stack",
+      "Heap",
+      "Method Area",
+      "MetaSpace"
+    ],
+    "answer": 1,
+    "explanation": "In Java, objects created with new (and arrays) are dynamically allocated in Heap memory, which is shared across all threads and managed by the Garbage Collector. Local primitive variables and object references live on the Stack.",
+    "topic": "Java Architecture",
+    "difficulty": "Low"
+  },
+  {
+    "id": "java-mcq-017",
+    "question": "StackOverflowError is commonly caused by:",
+    "options": [
+      "Excessive object creation",
+      "Infinite/deep recursion",
+      "Too many database connections",
+      "Hash collisions"
+    ],
+    "answer": 1,
+    "explanation": "Each method call pushes a new stack frame onto the thread's call stack. Infinite or excessively deep recursion keeps pushing frames without returning until the stack space is exhausted, throwing java.lang.StackOverflowError.",
+    "topic": "Java Architecture",
+    "difficulty": "Low"
+  },
+  {
+    "id": "java-mcq-018",
+    "question": "OutOfMemoryError can commonly occur due to:",
+    "options": [
+      "Heap exhaustion",
+      "Syntax error",
+      "Invalid method overload",
+      "Integer overflow"
+    ],
+    "answer": 0,
+    "explanation": "java.lang.OutOfMemoryError is thrown when the JVM cannot allocate an object because heap memory (or another memory pool like Metaspace) is exhausted and no more memory can be reclaimed by the Garbage Collector.",
+    "topic": "Java Architecture",
+    "difficulty": "Low"
+  },
+  {
+    "id": "java-mcq-019",
+    "question": "What will be the output of the following code?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "Integer a = 100;\n\nInteger b = 100;\n\nSystem.out.println(a == b);",
+    "options": [
+      "true",
+      "false",
+      "Compilation error",
+      "Runtime exception"
+    ],
+    "answer": 0,
+    "explanation": "Java caches Integer wrapper objects for values in the range -128 to 127 (Integer Cache). During autoboxing of 100, both a and b receive a reference to the exact same cached Integer object, so a == b evaluates to true.",
+    "topic": "Wrapper Classes",
+    "difficulty": "Mid"
+  },
+  {
+    "id": "java-mcq-020",
+    "question": "What will be the output of the following code?",
+    "codeLanguage": "java",
+    "codeFileName": "Test.java",
+    "code": "public class Test {\n\n    static int x = 10;\n\n    public static void main(String[] args) {\n\n        Test t1 = new Test();\n\n        Test t2 = new Test();\n\n        t1.x = 20;\n\n        System.out.println(t2.x);\n\n    }\n\n}",
+    "options": [
+      "10",
+      "20",
+      "0",
+      "Compilation error"
+    ],
+    "answer": 1,
+    "explanation": "Static variables belong to the class rather than individual instances, meaning there is only one shared copy of x across all Test objects. Modifying t1.x to 20 updates that single shared variable, so printing t2.x outputs 20.",
+    "topic": "Static Members",
+    "difficulty": "Low"
+  },
+  {
+    "id": "java-mcq-021",
+    "question": "You do:\n\nWhat will be the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Employee.java",
+    "code": "class Employee {\n\n    private int id;\n\n    private String name;\n\n    // getters/setters\n\n    @Override\n\n    public int hashCode() {\n\n        return Objects.hash(id, name);\n\n    }\n\n    @Override\n\n    public boolean equals(Object obj) {\n\n        // compares id and name\n\n    }\n\n}\n\nEmployee emp = new Employee(101, \"Rahul\");\n\nMap<Employee, String> map = new HashMap<>();\n\nmap.put(emp, \"Developer\");\n\nemp.setName(\"Amit\");\n\nSystem.out.println(map.get(emp));",
+    "options": [
+      "It always prints Developer",
+      "It prints null because the object's hash code may have changed",
+      "Compilation error",
+      "HashMap automatically moves the object to the correct bucket"
+    ],
+    "answer": 1,
+    "explanation": "When emp is put into the HashMap, its bucket is determined using hashCode() computed from (101, \"Rahul\"). Calling emp.setName(\"Amit\") mutates a field used in hashCode(), changing the object's hash code. When map.get(emp) runs, HashMap looks in the bucket for the new hash code, does not find the entry stored in the old bucket, and prints null.",
+    "topic": "Collections",
+    "difficulty": "Mid"
+  },
+  {
+    "id": "java-mcq-022",
+    "question": "Your application processes millions of requests.\n\nA developer writes:\n\nEvery request calls:\n\nUserCache.add(user);\n\nAfter several hours, the application throws:\n\njava.lang.OutOfMemoryError: Java heap space\n\nThe developer says: But Garbage Collection is enabled, so the objects should be removed.\n\nWhat is the most likely reason?",
+    "codeLanguage": "java",
+    "codeFileName": "UserCache.java",
+    "code": "public class UserCache {\n\n    private static final List<User> USERS = new ArrayList<>();\n\n    public static void add(User user) {\n\n        USERS.add(user);\n\n    }\n\n}",
+    "options": [
+      "GC doesn't work with ArrayList",
+      "Static variables are automatically deleted after each request",
+      "ArrayList stores objects in Stack memory",
+      "Objects are still strongly reachable through the static list"
+    ],
+    "answer": 3,
+    "explanation": "USERS is a static field, which acts as a Garbage Collection (GC) root for the lifetime of the class. Every User object added to USERS remains strongly reachable through that static list, so the Garbage Collector cannot reclaim them, eventually exhausting heap memory.",
+    "topic": "Java Architecture",
+    "difficulty": "Mid"
+  },
+  {
+    "id": "java-mcq-023",
+    "question": "What happens when two different keys have the same hashCode() in a HashMap?",
+    "options": [
+      "HashMap throws an exception.",
+      "The second entry replaces the first entry.",
+      "Both entries are stored in the same bucket using equals() to distinguish them.",
+      "HashMap ignores the second entry."
+    ],
+    "answer": 2,
+    "explanation": "When two distinct keys produce the same hashCode() (a hash collision), both map to the same bucket index. HashMap uses equals() to check if the keys are actually equal; since they are not, both entries are stored in that bucket (as nodes in a linked list or balanced tree).",
+    "topic": "Collections",
+    "difficulty": "Low"
+  },
+  {
+    "id": "java-mcq-024",
+    "question": "Which statement about HashMap is correct in Java 8?",
+    "options": [
+      "HashMap always uses LinkedList for collisions.",
+      "HashMap can convert a bucket into a balanced tree when collision count reaches the treeification threshold, subject to capacity requirements.",
+      "HashMap maintains insertion order.",
+      "HashMap does not allow null values."
+    ],
+    "answer": 1,
+    "explanation": "Starting in Java 8, when the number of colliding entries in a single HashMap bucket reaches TREEIFY_THRESHOLD (8) and the overall table capacity is at least MIN_TREEIFY_CAPACITY (64), HashMap converts that bucket's linked list into a balanced red-black tree to improve worst-case lookup from O(n) to O(log n).",
+    "topic": "Collections",
+    "difficulty": "Mid"
+  },
+  {
+    "id": "java-mcq-025",
+    "question": "Which statement about HashMap is correct in Java 8?",
+    "options": [
+      "HashMap always uses LinkedList for collisions.",
+      "HashMap can convert a bucket into a balanced tree when collision count reaches the treeification threshold, subject to capacity requirements.",
+      "HashMap maintains insertion order.",
+      "HashMap does not allow null values."
+    ],
+    "answer": 1,
+    "explanation": "Starting in Java 8, when the number of colliding entries in a single HashMap bucket reaches TREEIFY_THRESHOLD (8) and the overall table capacity is at least MIN_TREEIFY_CAPACITY (64), HashMap converts that bucket's linked list into a balanced red-black tree to improve worst-case lookup from O(n) to O(log n).",
+    "topic": "Collections",
+    "difficulty": "Mid"
+  },
+  {
+    "id": "java-mcq-026",
+    "question": "Which collection provides average O(1) complexity for add(), remove() and contains()?",
+    "options": [
+      "ArrayList",
+      "LinkedList",
+      "HashSet",
+      "TreeSet"
+    ],
+    "answer": 2,
+    "explanation": "HashSet uses hashing to store and locate elements directly in buckets, providing constant-time O(1) average complexity for add(), remove(), and contains(). ArrayList and LinkedList take O(n) for contains()/remove(), while TreeSet takes O(log n).",
+    "topic": "Collections",
+    "difficulty": "Low"
+  },
+  {
+    "id": "java-mcq-027",
+    "question": "What happens if an object is modified after being inserted as a key into HashMap and the modification changes its hashCode()?",
+    "options": [
+      "HashMap automatically relocates the key.",
+      "The key may become difficult to retrieve using get() or remove().",
+      "HashMap throws ConcurrentModificationException.",
+      "HashMap automatically creates a new entry."
+    ],
+    "answer": 1,
+    "explanation": "HashMap does not monitor key mutations or re-bucket entries when a key changes. If a key's hashCode() changes after insertion, get() and remove() will search the bucket corresponding to the new hash code rather than the original bucket where the entry resides.",
+    "topic": "Collections",
+    "difficulty": "Mid"
+  },
+  {
+    "id": "java-mcq-028",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "List<String> list = Arrays.asList(\"A\", \"B\", \"C\");\n\nlist.set(1, \"X\");\n\nlist.add(\"D\");\n\nSystem.out.println(list);",
+    "options": [
+      "[A, X, C, D]",
+      "[A, B, C, D]",
+      "UnsupportedOperationException",
+      "Compilation error"
+    ],
+    "answer": 2,
+    "explanation": "Arrays.asList() returns a fixed-size list backed by the underlying array. Calling list.set(1, \"X\") succeeds because replacing an existing element does not change the list's size, but calling list.add(\"D\") attempts to resize the fixed-size list and throws java.lang.UnsupportedOperationException at runtime.",
+    "topic": "Collections",
+    "difficulty": "Mid"
+  },
+  {
+    "id": "java-mcq-029",
+    "question": "Which collection maintains insertion order while ensuring uniqueness?",
+    "options": [
+      "HashSet",
+      "TreeSet",
+      "LinkedHashSet",
+      "PriorityQueue"
+    ],
+    "answer": 2,
+    "explanation": "LinkedHashSet extends HashSet and maintains a doubly-linked list running through all of its entries. This preserves the order in which elements were inserted while still preventing duplicate elements.",
+    "topic": "Collections",
+    "difficulty": "Low"
+  },
+  {
+    "id": "java-mcq-030",
+    "question": "Which of the following is the best practice when designing objects to be used as keys in HashMap, HashSet or Hashtable?",
+    "options": [
+      "Always use mutable objects as keys.",
+      "Override only hashCode().",
+      "Use immutable objects and correctly override both equals() and hashCode().",
+      "Override only toString()."
+    ],
+    "answer": 2,
+    "explanation": "Using immutable objects ensures that a key's hash code and equality state never change after insertion, preventing lost entries in hash-based collections. Overriding both equals() and hashCode() consistently ensures proper bucket placement and key matching.",
+    "topic": "Collections",
+    "difficulty": "Low"
+  }
+]
