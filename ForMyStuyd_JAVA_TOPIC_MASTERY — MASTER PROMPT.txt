@@ -30,9 +30,9 @@ My goal is to understand Java deeply and gradually improve my professional Engli
 
 Topic to Master
 
-[ JDK, JRE & JVM Architecture
-JDK/JRE/JVM differences, compiler and launcher, JShell, bytecode verification, class loading/linking/initialization, execution
-engine, interpreter/JIT, runtime data areas, classpath/module path, JAVA_HOME and PATH.]
+[JVM Runtime Memory Areas
+Heap, thread stacks, method area, Metaspace, PC register, native method stack, runtime constant pool, class metadata, stack
+frames/local-variable table/operand stack/dynamic linking, shared vs thread-specific memory.]
 
 Follow This Exact Teaching Methodology
 
