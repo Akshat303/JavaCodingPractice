@@ -1855,5 +1855,932 @@
     "answer": 3,
     "explanation": "The Stream.flatMap contract closes every mapped stream after its contents are consumed, which matters for inner streams that hold resources.",
     "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-001",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(5, 1, 4, 2)\n              .sorted()\n              .forEach(System.out::print);\n    }\n}",
+    "options": [
+      "2415",
+      "5421",
+      "5142",
+      "1245"
+    ],
+    "answer": 3,
+    "explanation": "sorted() without arguments arranges Comparable elements in natural order, which is ascending for numbers.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-002",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(\"b\", \"a\", \"C\")\n              .sorted()\n              .forEach(System.out::print);\n    }\n}",
+    "options": [
+      "Cab",
+      "aCb",
+      "abC",
+      "baC"
+    ],
+    "answer": 0,
+    "explanation": "The natural order of strings compares character values, so upper-case letters come before lower-case ones.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-003",
+    "question": "Which replacement for ____ prints CBA?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(\"B\", \"A\", \"C\")\n              .sorted(____)\n              .forEach(System.out::print);\n    }\n}",
+    "options": [
+      "Collections::reverse",
+      "Comparator.naturalOrder()",
+      "String::length",
+      "Comparator.reverseOrder()"
+    ],
+    "answer": 3,
+    "explanation": "reverseOrder supplies the inverse of natural ordering. String::length does not compare two strings, and Collections.reverse is not a comparator.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-004",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(\"ccc\", \"a\", \"bb\", \"d\")\n              .sorted(Comparator.comparing(String::length))\n              .forEach(x -> System.out.print(x + \" \"));\n    }\n}",
+    "options": [
+      "a d bb ccc ",
+      "d a bb ccc ",
+      "a bb ccc d ",
+      "ccc bb a d "
+    ],
+    "answer": 0,
+    "explanation": "Sorting an ordered stream is stable, so elements of equal length keep their original relative order: a before d.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-005",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(\"bb\", \"a\", \"ab\", \"c\")\n              .sorted(Comparator.comparing(String::length)\n                                .thenComparing(Comparator.reverseOrder()))\n              .forEach(x -> System.out.print(x + \" \"));\n    }\n}",
+    "options": [
+      "a c ab bb ",
+      "c bb a ab ",
+      "bb ab c a ",
+      "c a bb ab "
+    ],
+    "answer": 3,
+    "explanation": "Length is compared first in ascending order. Only ties use the secondary comparator, which here is reverse alphabetical.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-006",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(\"bb\", \"a\", \"ccc\")\n              .sorted(Comparator.comparing(String::length).reversed())\n              .forEach(x -> System.out.print(x + \" \"));\n    }\n}",
+    "options": [
+      "a bb ccc ",
+      "ccc bb a ",
+      "ccc a bb ",
+      "a ccc bb "
+    ],
+    "answer": 1,
+    "explanation": "reversed() inverts the whole comparator built so far, giving longest first.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-007",
+    "question": "What happens when this program is compiled and run with Java 17?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(new Object(), new Object())\n              .sorted()\n              .forEach(x -> { });\n        System.out.print(\"ok\");\n    }\n}",
+    "options": [
+      "It throws ClassCastException",
+      "It prints ok",
+      "It throws NullPointerException",
+      "It fails to compile"
+    ],
+    "answer": 0,
+    "explanation": "sorted() compiles for any element type but needs Comparable elements at run time. Object does not implement Comparable.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-008",
+    "question": "Which replacement for ____ sorts the values with null first, printing null12?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(2, null, 1)\n              .sorted(____)\n              .forEach(System.out::print);\n    }\n}",
+    "options": [
+      "Comparator.nullsLast(Comparator.naturalOrder())",
+      "Comparator.reverseOrder()",
+      "Comparator.naturalOrder()",
+      "Comparator.nullsFirst(Comparator.naturalOrder())"
+    ],
+    "answer": 3,
+    "explanation": "Natural and reverse ordering throw NullPointerException on null. nullsFirst wraps a comparator and places nulls ahead of other values.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-009",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(3, 1, 2)\n              .peek(x -> System.out.print(\"a\" + x))\n              .sorted()\n              .forEach(x -> System.out.print(\"b\" + x));\n    }\n}",
+    "options": [
+      "a3a1a2b1b2b3",
+      "b1b2b3a3a1a2",
+      "a3b3a1b1a2b2",
+      "a1a2a3b1b2b3"
+    ],
+    "answer": 0,
+    "explanation": "sorted is a stateful operation and a barrier in a sequential pipeline: it must receive every element before emitting the first one.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-010",
+    "question": "Why can placing sorted() on an infinite stream before limit() fail to produce a result?",
+    "options": [
+      "sorted may be applied only after a terminal operation",
+      "limit cannot follow a stateful operation",
+      "sorted converts an infinite stream into an empty one",
+      "sorted must receive all elements before it can emit any"
+    ],
+    "answer": 3,
+    "explanation": "An infinite source never finishes, so sorted never starts emitting. Apply limit first when only a bounded portion should be sorted.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-011",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(5, 3, 9, 1)\n              .sorted()\n              .limit(2)\n              .forEach(System.out::print);\n        System.out.print(\" \");\n        Stream.of(5, 3, 9, 1)\n              .limit(2)\n              .sorted()\n              .forEach(System.out::print);\n    }\n}",
+    "options": [
+      "35 13",
+      "13 35",
+      "13 53",
+      "13 13"
+    ],
+    "answer": 1,
+    "explanation": "The position of limit matters. The first pipeline takes the two smallest values, while the second sorts only the first two elements.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-012",
+    "question": "The requirement is to print the second-largest distinct value, 7. Which replacement for ____ is correct?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        int r = Stream.of(7, 9, 3, 9, 5)\n            ____\n            .findFirst()\n            .get();\n        System.out.print(r);\n    }\n}",
+    "options": [
+      ".distinct().sorted(Comparator.reverseOrder()).skip(1)",
+      ".distinct().skip(1).sorted(Comparator.reverseOrder())",
+      ".distinct().sorted().skip(1)",
+      ".sorted(Comparator.reverseOrder()).skip(1)"
+    ],
+    "answer": 0,
+    "explanation": "Duplicates must be removed, the values ordered from high to low, and only then the largest skipped.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-013",
+    "question": "Why does this program fail to compile?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(\"aa\", \"b\")\n              .sorted(Comparator.comparing(s -> s.length()).reversed())\n              .forEach(System.out::print);\n    }\n}",
+    "options": [
+      "reversed() is not defined on Comparator",
+      "The lambda parameter is inferred as Object because of the chained reversed() call",
+      "A lambda cannot be passed to comparing",
+      "sorted cannot take a comparator for strings"
+    ],
+    "answer": 1,
+    "explanation": "The chained call removes the target type from the first expression, so s is treated as Object. Use String::length or declare the parameter type.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-014",
+    "question": "A comparator is written as (a, b) -> a - b for arbitrary int values. What is its flaw?",
+    "options": [
+      "The subtraction can overflow and report the wrong order",
+      "It cannot be used with Integer elements",
+      "It sorts only in descending order",
+      "It treats equal values as different"
+    ],
+    "answer": 0,
+    "explanation": "Large values of opposite sign overflow the int range and flip the sign. Integer.compare avoids this.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-015",
+    "question": "A stable sort orders items by a key and keeps the original order for equal keys. What is the result?",
+    "codeLanguage": "pseudocode",
+    "codeFileName": "Pseudocode.txt",
+    "code": "items = [(\"x\",2), (\"y\",1), (\"z\",2), (\"w\",1)]\nsort items by the number, ascending\nprint the letters in order",
+    "options": [
+      "w y z x",
+      "x z y w",
+      "w x y z",
+      "y w x z"
+    ],
+    "answer": 3,
+    "explanation": "Keys 1 come first as y then w, their original order, followed by keys 2 as x then z.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-016",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(2, 3, 1)\n              .max(Comparator.reverseOrder())\n              .ifPresent(System.out::print);\n    }\n}",
+    "options": [
+      "3",
+      "321",
+      "2",
+      "1"
+    ],
+    "answer": 3,
+    "explanation": "max returns the greatest element according to the comparator. Under reverse ordering, the smallest number ranks greatest.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-017",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(Stream.of(1, 2, 3, 4)\n            .reduce(0, Integer::sum));\n    }\n}",
+    "options": [
+      "10",
+      "0",
+      "24",
+      "Optional[10]"
+    ],
+    "answer": 0,
+    "explanation": "The two-argument reduce starts from the identity and returns a plain value, here the sum.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-018",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(Stream.of(1, 2, 3)\n            .reduce(Integer::sum));\n    }\n}",
+    "options": [
+      "Optional[6]",
+      "0",
+      "Optional.empty",
+      "6"
+    ],
+    "answer": 0,
+    "explanation": "Without an identity, reduce returns an Optional because the stream might be empty.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-019",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(Stream.<Integer>empty()\n            .reduce(1, (a, b) -> a * b));\n    }\n}",
+    "options": [
+      "null",
+      "1",
+      "Optional.empty",
+      "0"
+    ],
+    "answer": 1,
+    "explanation": "For an empty stream, the two-argument reduce returns the identity unchanged.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-020",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(Stream.of(1, 2, 3)\n            .reduce(10, Integer::sum));\n    }\n}",
+    "options": [
+      "6",
+      "36",
+      "16",
+      "26"
+    ],
+    "answer": 2,
+    "explanation": "A sequential reduce adds the elements to the starting value once. Because 10 is not a true identity for addition, a parallel stream could give a different result.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-021",
+    "question": "Which property must the accumulator of reduce have so that results do not depend on how elements are grouped?",
+    "options": [
+      "Idempotence",
+      "Symmetry with the source order reversed",
+      "Commutativity alone",
+      "Associativity"
+    ],
+    "answer": 3,
+    "explanation": "Associativity means (a op b) op c equals a op (b op c), which allows partial results to be combined. Commutativity alone does not guarantee this.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-022",
+    "question": "What must be true of the identity value passed to reduce?",
+    "options": [
+      "It must be a mutable object that collects results",
+      "It must equal the first element of the stream",
+      "Combining it with any value through the accumulator leaves that value unchanged",
+      "It must be zero for every operation"
+    ],
+    "answer": 2,
+    "explanation": "An identity is neutral: 0 for addition, 1 for multiplication and the empty string for concatenation.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-023",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(Stream.of(10, 4, 3)\n            .reduce((a, b) -> a - b)\n            .get());\n    }\n}",
+    "options": [
+      "-3",
+      "9",
+      "3",
+      "17"
+    ],
+    "answer": 2,
+    "explanation": "A sequential reduction folds from left to right: (10 - 4) - 3. Subtraction is not associative, so it is unsafe for parallel use.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-024",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(Stream.of(\"a\", \"b\", \"c\")\n            .reduce(\"\", (acc, s) -> s + acc));\n    }\n}",
+    "options": [
+      "c",
+      "cba",
+      "acb",
+      "abc"
+    ],
+    "answer": 1,
+    "explanation": "Each step puts the new element in front of the accumulated text, giving a, then ba, then cba.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-025",
+    "question": "fold(start, op) sets acc = start and then acc = op(acc, x) for each x from left to right. What is printed?",
+    "codeLanguage": "pseudocode",
+    "codeFileName": "Pseudocode.txt",
+    "code": "print fold(1, (acc, x) -> acc * 2 + x) over [1, 2, 3]",
+    "options": [
+      "17",
+      "13",
+      "12",
+      "19"
+    ],
+    "answer": 3,
+    "explanation": "The accumulator goes 1, then 3, then 8, then 19.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-026",
+    "question": "Which replacement for ____ computes the total number of characters, 6, with the three-argument reduce?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        int n = Stream.of(\"ab\", \"cde\", \"f\")\n            .reduce(0, ____, Integer::sum);\n        System.out.print(n);\n    }\n}",
+    "options": [
+      "(a, b) -> a + b",
+      "(s, acc) -> acc + s.length()",
+      "Integer::sum",
+      "(acc, s) -> acc + s.length()"
+    ],
+    "answer": 3,
+    "explanation": "The accumulator takes the partial result first and the stream element second. The combiner then merges two partial Integer results.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-027",
+    "question": "Why does this program fail to compile?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        int n = Stream.of(\"a\", \"bb\")\n            .reduce(0, (acc, s) -> acc + s.length());\n    }\n}",
+    "options": [
+      "The two-argument reduce requires the identity and result to be of the element type String",
+      "The identity value must not be a literal",
+      "An accumulator cannot call methods on an element",
+      "reduce always returns an Optional"
+    ],
+    "answer": 0,
+    "explanation": "Changing the result type needs the three-argument reduce, or a mapToInt followed by sum.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-028",
+    "question": "When is the combiner of the three-argument reduce used to merge partial results?",
+    "options": [
+      "Before the first element of every sequential reduction",
+      "After each call to the accumulator in all streams",
+      "When the stream is processed in separate parts, as in parallel execution",
+      "Only when the stream is empty"
+    ],
+    "answer": 2,
+    "explanation": "A sequential reduction normally needs only the accumulator. Parallel execution produces several partial results that the combiner joins.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-029",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(IntStream.of(4, 9, 2).max().getAsInt() + \" \");\n        System.out.print(IntStream.of(4, 9, 2).reduce(0, Math::max));\n    }\n}",
+    "options": [
+      "9 15",
+      "9 9",
+      "9 0",
+      "2 9"
+    ],
+    "answer": 1,
+    "explanation": "Both express a maximum. With 0 as the start value the second form is right here only because the data is positive.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-030",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(IntStream.of(-5, -2).reduce(0, Math::max));\n    }\n}",
+    "options": [
+      "-5",
+      "-2",
+      "0",
+      "-7"
+    ],
+    "answer": 2,
+    "explanation": "0 is not an identity for max over negative numbers. Use max() or start from Integer.MIN_VALUE.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-031",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(IntStream.of(2_000_000_000, 2_000_000_000).sum());\n    }\n}",
+    "options": [
+      "It throws ArithmeticException",
+      "2147483647",
+      "-294967296",
+      "4000000000"
+    ],
+    "answer": 2,
+    "explanation": "IntStream.sum uses int arithmetic and wraps silently on overflow. Map to long first for large totals.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-032",
+    "question": "Which replacement for ____ computes 5! and prints 120?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(IntStream.rangeClosed(1, 5)\n            .reduce(____));\n    }\n}",
+    "options": [
+      "5, (a, b) -> a * b",
+      "1, (a, b) -> a + b",
+      "0, (a, b) -> a * b",
+      "1, (a, b) -> a * b"
+    ],
+    "answer": 3,
+    "explanation": "Multiplication starts from its identity 1. Starting from 0 would keep the product at 0.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-033",
+    "question": "What happens when this program is compiled and run with Java 17?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(Stream.of(\"a\", null)\n            .reduce((x, y) -> null));\n    }\n}",
+    "options": [
+      "It prints null",
+      "It throws NullPointerException",
+      "It prints Optional[null]",
+      "It prints Optional.empty"
+    ],
+    "answer": 1,
+    "explanation": "An Optional cannot hold null, so reduce without an identity throws when the result of the reduction is null.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-034",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        var st = IntStream.of(3, 8, 1).summaryStatistics();\n        System.out.print(st.getMin() + \" \" + st.getMax() + \" \" + st.getSum() + \" \" + st.getAverage());\n    }\n}",
+    "options": [
+      "1 8 12 4",
+      "1 8 3 4.0",
+      "1 8 12 4.0",
+      "3 1 12 4.0"
+    ],
+    "answer": 2,
+    "explanation": "summaryStatistics gathers count, min, max, sum and average in one pass. The average is a double.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-035",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(IntStream.of(1, 2).average());\n    }\n}",
+    "options": [
+      "1",
+      "OptionalDouble[1.5]",
+      "1.5",
+      "Optional[1.5]"
+    ],
+    "answer": 1,
+    "explanation": "average returns an OptionalDouble because an empty stream has no average.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-036",
+    "question": "Why is mutable reduction with collect preferred over reduce for building a large string from many parts?",
+    "options": [
+      "collect is an intermediate operation and therefore lazy",
+      "collect appends into mutable containers instead of creating a new string at each step",
+      "reduce changes the source collection",
+      "reduce cannot process String elements"
+    ],
+    "answer": 1,
+    "explanation": "Repeated concatenation in reduce copies the growing text each time. A collector such as joining appends into a builder.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-037",
+    "question": "Which summary of reduction is correct?",
+    "options": [
+      "Reduction is an intermediate operation that shortens a stream",
+      "Reduction requires the source to be sorted first",
+      "Reduction is a terminal operation that combines elements into a summary result",
+      "Reduction always keeps one stream element unchanged as the result"
+    ],
+    "answer": 2,
+    "explanation": "sum, min, max, count, reduce and collect all consume the stream to produce a result. No ordering is needed beforehand.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-038",
+    "question": "What does Collectors.groupingBy(classifier) produce by default?",
+    "options": [
+      "A Set of distinct classifier results",
+      "A Map from each classifier result to a List of the matching elements",
+      "A Map from each element to its classifier result",
+      "A List of Lists ordered by the size of each group"
+    ],
+    "answer": 1,
+    "explanation": "Every element is placed in the list for its key. The single-argument form makes no promise about the concrete map type.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-039",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Map<Integer, List<String>> m = Stream.of(\"bb\", \"a\", \"cc\", \"d\")\n            .collect(Collectors.groupingBy(String::length, TreeMap::new, Collectors.toList()));\n        System.out.print(m);\n    }\n}",
+    "options": [
+      "{1=[a, d], 2=[bb, cc]}",
+      "{1=[d, a], 2=[cc, bb]}",
+      "{a=1, bb=2, cc=2, d=1}",
+      "{2=[bb, cc], 1=[a, d]}"
+    ],
+    "answer": 0,
+    "explanation": "A TreeMap orders the keys, while each list keeps the encounter order of its elements.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-040",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Map<Boolean, List<Integer>> m = Stream.of(1, 2, 3, 4, 5)\n            .collect(Collectors.groupingBy(x -> x % 2 == 0, LinkedHashMap::new, Collectors.toList()));\n        System.out.print(m);\n    }\n}",
+    "options": [
+      "{odd=[1, 3, 5], even=[2, 4]}",
+      "{false=[1, 3, 5], true=[2, 4]}",
+      "{false=3, true=2}",
+      "{true=[2, 4], false=[1, 3, 5]}"
+    ],
+    "answer": 1,
+    "explanation": "A LinkedHashMap keeps keys in the order they are first inserted. Element 1 creates the false group first.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-041",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Map<Character, Long> m = Stream.of(\"pear\", \"apple\", \"plum\")\n            .collect(Collectors.groupingBy(s -> s.charAt(0), TreeMap::new, Collectors.counting()));\n        System.out.print(m);\n    }\n}",
+    "options": [
+      "{a=1, p=2}",
+      "{a=[apple], p=[pear, plum]}",
+      "{p=2, a=1}",
+      "{a=5, p=8}"
+    ],
+    "answer": 0,
+    "explanation": "counting replaces each group's list with the number of its elements, and the TreeMap sorts the letters.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-042",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Map<Integer, List<String>> m = Stream.of(\"aa\", \"bb\")\n            .collect(Collectors.groupingBy(String::length));\n        System.out.print(m.get(5));\n    }\n}",
+    "options": [
+      "0",
+      "It throws NoSuchElementException",
+      "null",
+      "[]"
+    ],
+    "answer": 2,
+    "explanation": "groupingBy creates only keys that some element maps to. Looking up a missing key follows the normal Map rule and returns null.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-043",
+    "question": "What happens when this program is compiled and run with Java 17?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(\"a\")\n              .collect(Collectors.groupingBy(s -> (String) null));\n        System.out.print(\"ok\");\n    }\n}",
+    "options": [
+      "It fails to compile",
+      "It prints ok",
+      "It throws ClassCastException",
+      "It throws NullPointerException"
+    ],
+    "answer": 3,
+    "explanation": "groupingBy does not accept a null classifier result. Map such values to a placeholder key first.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-044",
+    "question": "Which replacement for ____ groups the words by their first letter and prints {a=[ax, ay], b=[bz]}?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Map<String, List<String>> m = Stream.of(\"ax\", \"bz\", \"ay\")\n            .collect(Collectors.groupingBy(____));\n        System.out.print(m);\n    }\n}",
+    "options": [
+      "s -> s.charAt(0) == 'a'",
+      "String::length",
+      "s -> s.substring(0, 1)",
+      "s -> s"
+    ],
+    "answer": 2,
+    "explanation": "The classifier defines the key, so it must return the first letter. The other classifiers would key by a boolean, a length or the whole word.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-045",
+    "question": "Which replacement for ____ sums the word lengths per first letter and prints {a=3, b=1}?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Map<String, Integer> m = Stream.of(\"a\", \"b\", \"ab\")\n            .collect(Collectors.groupingBy(s -> s.substring(0, 1), TreeMap::new, ____));\n        System.out.print(m);\n    }\n}",
+    "options": [
+      "Collectors.summingInt(String::length)",
+      "Collectors.counting()",
+      "Collectors.toList()",
+      "Collectors.summingLong(String::length)"
+    ],
+    "answer": 0,
+    "explanation": "The declared value type is Integer, which summingInt provides. counting and summingLong produce Long values.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-046",
+    "question": "Why does this program fail to compile?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Map<Integer, Integer> m = Stream.of(\"a\", \"bb\")\n            .collect(Collectors.groupingBy(String::length, Collectors.counting()));\n    }\n}",
+    "options": [
+      "A method reference cannot be a classifier",
+      "Map keys cannot be of type Integer",
+      "counting produces Long values, not Integer values",
+      "groupingBy cannot take two arguments"
+    ],
+    "answer": 2,
+    "explanation": "Collectors.counting yields Long, so the variable must be a Map<Integer, Long>.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-047",
+    "question": "group(key) puts each item, in order, into a list stored under key(item). What does size(result[0]) print?",
+    "codeLanguage": "pseudocode",
+    "codeFileName": "Pseudocode.txt",
+    "code": "result = [3, 4, 6, 7, 9].group(x -> x % 3)\nprint size(result[0])",
+    "options": [
+      "2",
+      "1",
+      "5",
+      "3"
+    ],
+    "answer": 3,
+    "explanation": "The remainder is 0 for 3, 6 and 9, so that group has three items.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-048",
+    "question": "A program needs exactly two groups, those passing a test and those failing it, with both keys present even if one group is empty. Which collector fits?",
+    "options": [
+      "Collectors.groupingBy with a boolean classifier",
+      "Collectors.partitioningBy",
+      "Collectors.joining",
+      "Collectors.toMap"
+    ],
+    "answer": 1,
+    "explanation": "partitioningBy always has entries for true and false. groupingBy adds only keys that actually occur.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-049",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(Stream.of(1, 3)\n            .collect(Collectors.partitioningBy(x -> x % 2 == 0)));\n    }\n}",
+    "options": [
+      "{false=[1, 3], true=null}",
+      "{false=[1, 3]}",
+      "{false=[1, 3], true=[]}",
+      "{true=[], false=[1, 3]}"
+    ],
+    "answer": 2,
+    "explanation": "A partitioned map contains both keys, with false listed first, and the unmatched side holds an empty list.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-050",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        record P(String team, int score) { }\n        Map<String, Optional<P>> m = Stream.of(new P(\"a\", 3), new P(\"a\", 8), new P(\"b\", 5))\n            .collect(Collectors.groupingBy(P::team, TreeMap::new,\n                Collectors.maxBy(Comparator.comparingInt(P::score))));\n        m.forEach((k, v) -> System.out.print(k + v.get().score() + \" \"));\n    }\n}",
+    "options": [
+      "b5 a8 ",
+      "a3 b5 ",
+      "a8 b5 ",
+      "a11 b5 "
+    ],
+    "answer": 2,
+    "explanation": "maxBy keeps the highest-scoring record in each team and wraps it in an Optional. The TreeMap visits team a first.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-051",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Map<Integer, Map<Boolean, Long>> m = IntStream.rangeClosed(1, 6).boxed()\n            .collect(Collectors.groupingBy(x -> x % 3, TreeMap::new,\n                Collectors.groupingBy(x -> x % 2 == 0, TreeMap::new, Collectors.counting())));\n        System.out.print(m.get(0));\n    }\n}",
+    "options": [
+      "{false=2}",
+      "{false=1, true=1}",
+      "{true=2}",
+      "2"
+    ],
+    "answer": 1,
+    "explanation": "Remainder 0 holds 3 and 6. The inner grouping splits them into one odd and one even value.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-052",
+    "question": "Count how often each word occurs, then pick the word with the highest count, choosing the alphabetically first on ties. What is printed?",
+    "codeLanguage": "pseudocode",
+    "codeFileName": "Pseudocode.txt",
+    "code": "words = [\"to\", \"be\", \"or\", \"to\", \"be\"]\ncounts = frequency of each word\nprint best word by (highest count, then alphabetical)",
+    "options": [
+      "be",
+      "or",
+      "to",
+      "be, to"
+    ],
+    "answer": 0,
+    "explanation": "The words to and be both occur twice. The tie is broken alphabetically in favor of be.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-053",
+    "question": "Which replacement for ____ sorts the map entries by value from highest to lowest and prints b a ?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Map<String, Integer> m = Map.of(\"a\", 1, \"b\", 2);\n        m.entrySet().stream()\n         .sorted(____)\n         .forEach(e -> System.out.print(e.getKey() + \" \"));\n    }\n}",
+    "options": [
+      "Map.Entry.comparingByValue()",
+      "Comparator.reverseOrder()",
+      "Map.Entry.comparingByValue(Comparator.reverseOrder())",
+      "Map.Entry.comparingByKey()"
+    ],
+    "answer": 2,
+    "explanation": "comparingByValue with a reversed comparator orders entries by descending value. Entries are not Comparable, so plain reverse ordering fails.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-054",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        record P(String name, int age) { }\n        Stream.of(new P(\"Bo\", 30), new P(\"Al\", 25), new P(\"Cy\", 30))\n              .sorted(Comparator.comparingInt(P::age).reversed().thenComparing(P::name))\n              .forEach(p -> System.out.print(p.name() + \" \"));\n    }\n}",
+    "options": [
+      "Al Bo Cy ",
+      "Cy Bo Al ",
+      "Al Cy Bo ",
+      "Bo Cy Al "
+    ],
+    "answer": 3,
+    "explanation": "Ages are sorted from high to low because reversed applies only to what precedes it. The names of the two 30-year-olds are then in ascending order.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-055",
+    "question": "How does the reduction IntStream.count() report its result?",
+    "options": [
+      "As an OptionalLong",
+      "As a long",
+      "As an Integer that is null for an empty stream",
+      "As an int"
+    ],
+    "answer": 1,
+    "explanation": "count returns a primitive long on every stream type. An empty stream gives 0, so no Optional is needed.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-056",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(Stream.of(\"kiwi\", \"fig\", \"apple\", \"yam\")\n            .min(Comparator.comparingInt(String::length))\n            .get());\n    }\n}",
+    "options": [
+      "yam",
+      "fig",
+      "apple",
+      "kiwi"
+    ],
+    "answer": 1,
+    "explanation": "Two words share the minimum length. On a sequential ordered stream, min keeps the first of them that it meets.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-057",
+    "question": "What happens when this program is compiled and run with Java 17?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(Stream.<String>empty()\n            .max(Comparator.naturalOrder())\n            .get());\n    }\n}",
+    "options": [
+      "It throws NoSuchElementException",
+      "It prints an empty line",
+      "It fails to compile",
+      "It prints null"
+    ],
+    "answer": 0,
+    "explanation": "max on an empty stream returns an empty Optional, and calling get on it throws. Use orElse or ifPresent.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-058",
+    "question": "A report needs only the three highest scores, in descending order. Which pipeline is correct?",
+    "options": [
+      "distinct, then limit(3), with no sorting",
+      "sorted in natural order, then limit(3)",
+      "limit(3), then sorted with a reverse-order comparator",
+      "sorted with a reverse-order comparator, then limit(3)"
+    ],
+    "answer": 3,
+    "explanation": "All scores must be ordered from high to low before truncating. Limiting first would rank only the first three scores.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-059",
+    "question": "The program should print the average length 2.0. Which replacement for ____ is correct?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        double avg = Stream.of(\"a\", \"bbb\")\n            ____\n            .average()\n            .orElse(0);\n        System.out.print(avg);\n    }\n}",
+    "options": [
+      ".reduce(String::concat)",
+      ".map(String::length)",
+      ".mapToInt(String::length)",
+      ".mapToObj(String::length)"
+    ],
+    "answer": 2,
+    "explanation": "average is defined on primitive streams, so the object stream must be converted with mapToInt.",
+    "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-sorting-grouping-and-reduction-060",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(Stream.of(1, 2, 3)\n            .map(x -> x * x)\n            .reduce(0, Integer::sum));\n    }\n}",
+    "options": [
+      "14",
+      "36",
+      "12",
+      "6"
+    ],
+    "answer": 0,
+    "explanation": "The elements are squared to 1, 4 and 9 before the reduction adds them.",
+    "subtopic": "Sorting, grouping, and reduction"
   }
 ]
