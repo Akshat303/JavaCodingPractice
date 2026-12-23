@@ -1,0 +1,1859 @@
+[
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-001",
+    "question": "Which statement correctly describes a Java stream?",
+    "options": [
+      "It is an I/O channel that can only read bytes from files or sockets",
+      "It is a resizable collection that keeps a private copy of every source element",
+      "It is a sequence of elements processed through a pipeline, not a data structure that stores them",
+      "It is a special iterator that can be rewound and traversed many times"
+    ],
+    "answer": 2,
+    "explanation": "A stream conveys elements from a source through operations. It does not store them, and it can be consumed only once. It is unrelated to InputStream and OutputStream.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-002",
+    "question": "Which three parts make up a typical stream pipeline?",
+    "options": [
+      "A supplier, a mandatory sorting step, and a mandatory collector",
+      "A source, zero or more intermediate operations, and one terminal operation",
+      "A collection, an iterator, and a synchronized block",
+      "A source, exactly one intermediate operation, and any number of terminal operations"
+    ],
+    "answer": 1,
+    "explanation": "Intermediate operations are optional and can be chained. A pipeline produces a result or side effect only when a single terminal operation runs. Sorting and collecting are never mandatory.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-003",
+    "question": "Which of these Stream methods is a terminal operation?",
+    "options": [
+      "distinct()",
+      "count()",
+      "sorted()",
+      "map()"
+    ],
+    "answer": 1,
+    "explanation": "count() produces a non-stream result and triggers execution. map(), sorted() and distinct() each return another stream, so they are intermediate.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-004",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream<String> s = Stream.of(\"a\", \"b\").map(x -> {\n            System.out.print(\"map \");\n            return x;\n        });\n        System.out.print(\"end\");\n    }\n}",
+    "options": [
+      "end",
+      "map end",
+      "end map map",
+      "map map end"
+    ],
+    "answer": 0,
+    "explanation": "Intermediate operations are lazy. Without a terminal operation the mapping function is never invoked, so only the final print runs.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-005",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(\"a\", \"b\", \"c\")\n              .filter(x -> {\n                  System.out.print(\"f\" + x + \" \");\n                  return true;\n              })\n              .forEach(x -> System.out.print(\"e\" + x + \" \"));\n    }\n}",
+    "options": [
+      "fa ea fb eb fc ec ",
+      "ea fa eb fb ec fc ",
+      "ea eb ec fa fb fc ",
+      "fa fb fc ea eb ec "
+    ],
+    "answer": 0,
+    "explanation": "In a sequential pipeline of stateless operations, each element travels through the whole chain before the next one is pulled. Streams do not finish one stage for all elements first.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-006",
+    "question": "What happens when this program is compiled and run with Java 17?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream<Integer> s = Stream.of(1, 2, 3);\n        System.out.print(s.count());\n        System.out.print(s.count());\n    }\n}",
+    "options": [
+      "It prints 33",
+      "It fails to compile because s is used twice",
+      "It prints 3 and then throws IllegalStateException",
+      "It prints 30"
+    ],
+    "answer": 2,
+    "explanation": "A stream can be operated on only once. The first terminal operation consumes it and the second throws IllegalStateException at run time. The compiler does not track stream reuse.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-007",
+    "question": "A method must let its caller run two different terminal operations over the same pipeline definition. Which design works?",
+    "options": [
+      "Store one Stream in a field and call both terminal operations on it",
+      "Call unordered() before the first terminal operation so the stream can be replayed",
+      "Call sequential() on the used stream to reset it",
+      "Keep a Supplier of the stream and call get() before each terminal operation"
+    ],
+    "answer": 3,
+    "explanation": "Each terminal operation needs a fresh stream. A Supplier rebuilds the pipeline on every get(). Neither sequential() nor unordered() makes a consumed stream reusable.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-008",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        int[] data = {5, 6, 7, 8};\n        System.out.print(Arrays.stream(data, 1, 3).sum());\n    }\n}",
+    "options": [
+      "11",
+      "18",
+      "13",
+      "21"
+    ],
+    "answer": 2,
+    "explanation": "Arrays.stream(array, from, to) includes the from index and excludes the to index. Indexes 1 and 2 hold 6 and 7, giving 13.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-009",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        int[] a = {1, 2, 3};\n        System.out.print(Stream.of(a).count() + \" \" + Arrays.stream(a).count());\n    }\n}",
+    "options": [
+      "1 3",
+      "3 1",
+      "1 1",
+      "3 3"
+    ],
+    "answer": 0,
+    "explanation": "A primitive array is a single object to the generic varargs method Stream.of, producing a Stream<int[]> of one element. Arrays.stream has an int[] overload that returns an IntStream.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-010",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(IntStream.range(1, 5).sum() + \" \");\n        System.out.print(IntStream.rangeClosed(1, 5).sum());\n    }\n}",
+    "options": [
+      "14 15",
+      "15 15",
+      "10 10",
+      "10 15"
+    ],
+    "answer": 3,
+    "explanation": "range excludes the upper bound (1 to 4), while rangeClosed includes it (1 to 5).",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-011",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(IntStream.range(5, 1).count());\n    }\n}",
+    "options": [
+      "5",
+      "-4",
+      "0",
+      "4"
+    ],
+    "answer": 2,
+    "explanation": "When the start is not less than the end, range returns an empty stream. It never counts downward and does not throw.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-012",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.iterate(1, x -> x * 3)\n              .limit(4)\n              .forEach(x -> System.out.print(x + \" \"));\n    }\n}",
+    "options": [
+      "1 4 7 10 ",
+      "1 3 9 ",
+      "3 9 27 81 ",
+      "1 3 9 27 "
+    ],
+    "answer": 3,
+    "explanation": "The two-argument iterate emits the seed first and then applies the function to the previous element. It is infinite, so limit bounds it.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-013",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.iterate(10, x -> x > 0, x -> x - 4)\n              .forEach(x -> System.out.print(x + \" \"));\n    }\n}",
+    "options": [
+      "10 6 2 -2 ",
+      "10 6 2 ",
+      "6 2 ",
+      "10 6 "
+    ],
+    "answer": 1,
+    "explanation": "The three-argument iterate, available since Java 9, behaves like a for loop: the predicate is tested before each element is emitted, including the seed.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-014",
+    "question": "In this pseudocode, iterate(seed, next) yields seed, next(seed), and so on, lazily. take(n) stops after n elements and keep(p) passes only matching elements. What is total at the end?",
+    "codeLanguage": "pseudocode",
+    "codeFileName": "Pseudocode.txt",
+    "code": "total = 0\nfor each x in iterate(1, v -> v + 1).keep(v -> v % 2 == 0).take(3):\n    total = total + x\nprint total",
+    "options": [
+      "20",
+      "6",
+      "12",
+      "9"
+    ],
+    "answer": 2,
+    "explanation": "Filtering happens before the element limit, so the first three even numbers 2, 4 and 6 are taken. Their sum is 12.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-015",
+    "question": "A lazy pipeline processes one element at a time. map doubles the value, keep passes values greater than 4, and first stops at the first value that arrives. How many times does map run?",
+    "codeLanguage": "pseudocode",
+    "codeFileName": "Pseudocode.txt",
+    "code": "source = [1, 2, 3, 4, 5]\nresult = source.map(v -> v * 2).keep(v -> v > 4).first()",
+    "options": [
+      "3",
+      "1",
+      "5",
+      "2"
+    ],
+    "answer": 0,
+    "explanation": "The values 1 and 2 map to 2 and 4 and are rejected. The value 3 maps to 6, passes, and the short-circuiting step stops the pipeline, so elements 4 and 5 are never processed.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-016",
+    "question": "What happens when this program is compiled and run with Java 17?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.generate(() -> \"x\")\n              .forEach(System.out::print);\n        System.out.print(\"done\");\n    }\n}",
+    "options": [
+      "It prints x once followed by done",
+      "It fails to compile because generate requires a size",
+      "It keeps printing x and never reaches the last statement",
+      "It prints done only"
+    ],
+    "answer": 2,
+    "explanation": "generate creates an infinite unordered stream. forEach is not short-circuiting, so without limit the pipeline never terminates.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-017",
+    "question": "Which replacement for ____ makes the program print ***?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        String s = Stream.generate(() -> \"*\")\n                         ____\n                         .collect(Collectors.joining());\n        System.out.print(s);\n    }\n}",
+    "options": [
+      ".takeWhile(x -> x.length() > 3)",
+      ".limit(3)",
+      ".findFirst()",
+      ".skip(3)"
+    ],
+    "answer": 1,
+    "explanation": "limit truncates an infinite stream to a finite size. skip still leaves it infinite, findFirst returns an Optional, and the takeWhile predicate fails at once.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-018",
+    "question": "Which replacement for ____ creates a stream of the numbers 2, 4, 6, 8, 10?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        ____\n            .forEach(x -> System.out.print(x + \" \"));\n    }\n}",
+    "options": [
+      "IntStream.range(2, 10).filter(x -> x % 2 == 0)",
+      "IntStream.iterate(0, x -> x + 2).limit(5)",
+      "IntStream.iterate(2, x -> x < 10, x -> x + 2)",
+      "IntStream.iterate(2, x -> x <= 10, x -> x + 2)"
+    ],
+    "answer": 3,
+    "explanation": "The predicate must still allow 10, so it needs <=. range excludes 10, and starting at 0 with a limit of five produces 0 through 8.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-019",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        String name = null;\n        System.out.print(Stream.ofNullable(name).count());\n    }\n}",
+    "options": [
+      "0",
+      "1",
+      "-1",
+      "null"
+    ],
+    "answer": 0,
+    "explanation": "Stream.ofNullable, added in Java 9, returns an empty stream for null and a one-element stream otherwise.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-020",
+    "question": "What happens when this program is compiled and run with Java 17?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        String s = null;\n        System.out.print(Stream.of(s, s).count());\n    }\n}",
+    "options": [
+      "It prints 2",
+      "It prints 0",
+      "It throws NullPointerException",
+      "It prints 1"
+    ],
+    "answer": 0,
+    "explanation": "With two arguments, Stream.of creates an array holding two null references. Null elements are legal and are counted.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-021",
+    "question": "What happens when this program is compiled and run with Java 17?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        List<String> list = null;\n        Stream<String> s = list.stream();\n        System.out.print(\"ok\");\n    }\n}",
+    "options": [
+      "It throws NullPointerException",
+      "It fails to compile",
+      "It throws IllegalStateException",
+      "It prints ok"
+    ],
+    "answer": 0,
+    "explanation": "Calling an instance method on a null reference throws immediately. Laziness applies to stream operations, not to the call that creates the stream from a null collection.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-022",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(Stream.empty().findFirst().isPresent());\n        System.out.print(\" \" + IntStream.empty().sum());\n    }\n}",
+    "options": [
+      "false null",
+      "false 0",
+      "true 0",
+      "false -1"
+    ],
+    "answer": 1,
+    "explanation": "An empty stream has no first element, so the Optional is empty. The sum of an empty IntStream is the identity value 0.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-023",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.Builder<String> b = Stream.builder();\n        b.add(\"x\").add(\"y\");\n        b.accept(\"z\");\n        b.build().forEach(System.out::print);\n    }\n}",
+    "options": [
+      "xy",
+      "zyx",
+      "xyz",
+      "z"
+    ],
+    "answer": 2,
+    "explanation": "A Stream.Builder keeps elements in insertion order. add and accept both append; add simply returns the builder for chaining.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-024",
+    "question": "What happens when this program is compiled and run with Java 17?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.Builder<Integer> b = Stream.builder();\n        b.add(1);\n        b.build();\n        b.add(2);\n        System.out.print(\"ok\");\n    }\n}",
+    "options": [
+      "It fails to compile",
+      "It throws UnsupportedOperationException",
+      "It prints ok",
+      "It throws IllegalStateException"
+    ],
+    "answer": 3,
+    "explanation": "After build() the builder moves to the built state, and any further add call throws IllegalStateException.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-025",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream<String> a = Stream.of(\"A\", \"B\");\n        Stream<String> b = Stream.of(\"C\");\n        Stream.concat(b, a).forEach(System.out::print);\n    }\n}",
+    "options": [
+      "CAB",
+      "ABC",
+      "ACB",
+      "CBA"
+    ],
+    "answer": 0,
+    "explanation": "concat yields all elements of its first argument followed by all elements of its second. It does not sort or interleave.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-026",
+    "question": "What happens when this program is compiled and run with Java 17?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        List<Integer> list = new ArrayList<>(List.of(1, 2));\n        Stream<Integer> s = list.stream();\n        list.add(3);\n        s.forEach(System.out::print);\n    }\n}",
+    "options": [
+      "It prints 12",
+      "It throws IllegalStateException",
+      "It prints 123",
+      "It throws ConcurrentModificationException"
+    ],
+    "answer": 2,
+    "explanation": "The ArrayList spliterator is late-binding: it reads the list when traversal starts, not when stream() is called. Changes made before the terminal operation are therefore visible.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-027",
+    "question": "What happens when this program is compiled and run with Java 17?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        List<Integer> list = new ArrayList<>(List.of(1, 2, 3));\n        list.stream().forEach(x -> list.add(x));\n        System.out.print(list.size());\n    }\n}",
+    "options": [
+      "It prints 3",
+      "It fails to compile",
+      "It prints 6",
+      "It throws ConcurrentModificationException"
+    ],
+    "answer": 3,
+    "explanation": "Changing the source during the terminal operation is interference. ArrayList streams detect the structural modification and throw ConcurrentModificationException.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-028",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Map<String, Integer> m = new LinkedHashMap<>();\n        m.put(\"a\", 2);\n        m.put(\"b\", 5);\n        System.out.print(m.values().stream().mapToInt(Integer::intValue).sum());\n    }\n}",
+    "options": [
+      "25",
+      "2",
+      "7",
+      "5"
+    ],
+    "answer": 2,
+    "explanation": "Map has no stream() method, but its keySet, values and entrySet views are collections that do. The values 2 and 5 sum to 7.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-029",
+    "question": "The program below does not compile. Which change fixes it so that it prints 2?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Map<String, Integer> m = Map.of(\"a\", 1, \"b\", 2);\n        System.out.print(m.stream().count());\n    }\n}",
+    "options": [
+      "Replace m.stream() with m.entrySet().stream()",
+      "Replace m.stream() with Stream.of(m)",
+      "Replace count() with length()",
+      "Replace m.stream() with Arrays.stream(m)"
+    ],
+    "answer": 0,
+    "explanation": "Map is not a Collection and declares no stream() method. Streaming the entry set gives one element per mapping, whereas Stream.of(m) would contain only the map itself.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-030",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(\"hello\".chars().filter(ch -> ch == 'l').count());\n    }\n}",
+    "options": [
+      "1",
+      "5",
+      "0",
+      "2"
+    ],
+    "answer": 3,
+    "explanation": "chars() returns an IntStream of character values. The comparison with a char literal works numerically and matches both letters l.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-031",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        \"AB\".chars().forEach(System.out::print);\n    }\n}",
+    "options": [
+      "131",
+      "AB",
+      "6566",
+      "6665"
+    ],
+    "answer": 2,
+    "explanation": "String.chars() yields int values, so print(int) is selected and the character codes 65 and 66 appear. Map with (char) through mapToObj to print letters.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-032",
+    "question": "Which replacement for ____ converts each int value from chars() back to a one-character String, so that the output is a-b-c?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        String r = \"abc\".chars()\n            ____\n            .collect(Collectors.joining(\"-\"));\n        System.out.print(r);\n    }\n}",
+    "options": [
+      ".mapToObj(x -> (char) x)",
+      ".mapToObj(x -> String.valueOf((char) x))",
+      ".map(x -> String.valueOf((char) x))",
+      ".boxed().map(String::valueOf)"
+    ],
+    "answer": 1,
+    "explanation": "IntStream.map must return int, so mapToObj is needed to get objects. joining requires CharSequence elements: Character objects do not qualify, and boxing first would give the numeric codes.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-033",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        \"x\\ny\\nz\".lines().forEach(s -> System.out.print(\"[\" + s + \"]\"));\n    }\n}",
+    "options": [
+      "[xyz]",
+      "[x][y][z]",
+      "[x\\ny\\nz]",
+      "[x][y][z][]"
+    ],
+    "answer": 1,
+    "explanation": "String.lines(), added in Java 11, splits on line terminators and removes them. No trailing empty element is produced here.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-034",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\nimport java.util.regex.Pattern;\n\nclass Example {\n    public static void main(String[] args) {\n        Pattern.compile(\",\")\n               .splitAsStream(\"a,b,,c,,\")\n               .forEach(s -> System.out.print(\"<\" + s + \">\"));\n    }\n}",
+    "options": [
+      "<a><b><><c>",
+      "<a><b><><c><>",
+      "<a><b><><c><><>",
+      "<a><b><c>"
+    ],
+    "answer": 0,
+    "explanation": "Like String.split with no limit, splitAsStream keeps empty strings in the middle but discards trailing empty strings.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-035",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(new Random().ints(5, 10, 11).sum());\n    }\n}",
+    "options": [
+      "It varies between runs",
+      "50",
+      "55",
+      "10"
+    ],
+    "answer": 1,
+    "explanation": "ints(size, origin, bound) includes the origin and excludes the bound. With origin 10 and bound 11 the only possible value is 10, produced five times.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-036",
+    "question": "What happens when this program is compiled and run with Java 17?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        IntStream s = Stream.of(1, 2);\n    }\n}",
+    "options": [
+      "It throws IllegalStateException",
+      "It compiles and runs with no output",
+      "It throws ClassCastException",
+      "It fails to compile because a Stream<Integer> is not an IntStream"
+    ],
+    "answer": 3,
+    "explanation": "IntStream and Stream<Integer> are unrelated types with no automatic conversion. Use IntStream.of, or call mapToInt on the object stream.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-037",
+    "question": "Which replacement for ____ produces a List<Integer> from the IntStream?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        List<Integer> list = IntStream.of(3, 1, 2)\n            ____\n            .collect(Collectors.toList());\n        System.out.print(list);\n    }\n}",
+    "options": [
+      ".asDoubleStream()",
+      ".parallel()",
+      ".sorted()",
+      ".boxed()"
+    ],
+    "answer": 3,
+    "explanation": "IntStream has no collect(Collector) overload. boxed() turns it into a Stream<Integer>, which does.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-038",
+    "question": "Why does Java provide IntStream in addition to Stream<Integer>?",
+    "options": [
+      "It avoids boxing overhead and adds numeric operations such as sum and average",
+      "It is the only kind of stream that can run in parallel",
+      "It can be consumed repeatedly, unlike an object stream",
+      "It stores its elements in a sorted int array"
+    ],
+    "answer": 0,
+    "explanation": "Primitive streams work directly on int values and offer numeric reductions. They follow the same single-use and laziness rules as object streams.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-039",
+    "question": "Which summary of intermediate operations is accurate?",
+    "options": [
+      "They may appear only once each within a pipeline",
+      "They return a stream and are deferred until a terminal operation starts the traversal",
+      "They run immediately and cache their results for the terminal operation",
+      "They return a collection that the next operation iterates"
+    ],
+    "answer": 1,
+    "explanation": "Intermediate operations only describe the pipeline. The same operation can appear several times, and no traversal happens before the terminal operation.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-040",
+    "question": "Which rule about behavioral parameters, such as the lambda passed to filter, should a developer remember?",
+    "options": [
+      "They should not modify the stream source and should generally be stateless",
+      "They must be written as method references when the stream is sequential",
+      "They are guaranteed to be called once for every source element",
+      "They should record progress in shared variables so results stay deterministic"
+    ],
+    "answer": 0,
+    "explanation": "Stream functions should be non-interfering and preferably stateless. Short-circuiting and optimizations mean they might not be invoked for every element.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-041",
+    "question": "In which case is an explicit try-with-resources block most appropriate for a stream?",
+    "options": [
+      "The stream comes from Files.lines and holds an open file",
+      "The stream comes from List.stream on an ArrayList",
+      "The stream comes from IntStream.range",
+      "The stream comes from Stream.of with string literals"
+    ],
+    "answer": 0,
+    "explanation": "Streams backed by I/O resources must be closed to release them. A terminal operation does not close a stream, while in-memory sources need no closing.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-042",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        try (Stream<String> s = Stream.of(\"a\")\n                .onClose(() -> System.out.print(\"closed \"))) {\n            s.forEach(x -> System.out.print(x + \" \"));\n        }\n        System.out.print(\"end\");\n    }\n}",
+    "options": [
+      "a closed end",
+      "a end closed",
+      "a end",
+      "closed a end"
+    ],
+    "answer": 0,
+    "explanation": "Stream implements AutoCloseable. The close handler runs when the try block exits, after the terminal operation and before the following statement.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-043",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream<String> s = Stream.of(\"a\")\n            .onClose(() -> System.out.print(\"closed \"));\n        s.forEach(System.out::print);\n        System.out.print(\" end\");\n    }\n}",
+    "options": [
+      "closed a end",
+      "a end closed ",
+      "a end",
+      "a closed  end"
+    ],
+    "answer": 2,
+    "explanation": "A terminal operation does not close the stream. Close handlers run only when close() is called, directly or through try-with-resources.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-044",
+    "question": "What happens when this program is compiled and run with Java 17?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream<Integer> a = Stream.of(1, 2);\n        Stream<Integer> b = a.map(x -> x + 1);\n        a.forEach(System.out::print);\n    }\n}",
+    "options": [
+      "It throws IllegalStateException",
+      "It prints 12",
+      "It fails to compile",
+      "It prints 23"
+    ],
+    "answer": 0,
+    "explanation": "Calling an intermediate operation links a new stage to the stream. The original reference cannot then be used again, even though no terminal operation has run.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-045",
+    "question": "The program throws IllegalStateException. Which change makes it print true true?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream<Integer> s = Stream.of(2, 4);\n        System.out.print(s.allMatch(x -> x % 2 == 0));\n        System.out.print(\" \" + s.anyMatch(x -> x > 3));\n    }\n}",
+    "options": [
+      "Declare the variable s as final",
+      "Replace Stream.of(2, 4) with Arrays.asList(2, 4).stream()",
+      "Call s.parallel() between the two statements",
+      "Declare a Supplier<Stream<Integer>> and obtain a new stream for each match"
+    ],
+    "answer": 3,
+    "explanation": "The failure comes from reusing one consumed stream. A supplier creates a fresh stream each time. The source type and final modifier do not affect the single-use rule.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-046",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(Stream.iterate(1, x -> x + 1)\n            .anyMatch(x -> x > 100));\n    }\n}",
+    "options": [
+      "Nothing, because the program never terminates",
+      "true",
+      "false",
+      "101"
+    ],
+    "answer": 1,
+    "explanation": "anyMatch is short-circuiting. On an ordered sequential stream it stops as soon as 101 matches, so an infinite source is fine.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-047",
+    "question": "What happens when this program is compiled and run with Java 17?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(Stream.iterate(1, x -> x + 1)\n            .allMatch(x -> x > 0 && x < 50));\n    }\n}",
+    "options": [
+      "It prints true",
+      "It never terminates",
+      "It throws ArithmeticException",
+      "It prints false"
+    ],
+    "answer": 3,
+    "explanation": "allMatch also short-circuits: the first element that fails the predicate, here 50, settles the answer as false.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-048",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(1, 2, 5, 3, 1)\n              .takeWhile(x -> x < 3)\n              .forEach(System.out::print);\n    }\n}",
+    "options": [
+      "125",
+      "12",
+      "531",
+      "121"
+    ],
+    "answer": 1,
+    "explanation": "On an ordered stream, takeWhile stops at the first element that fails the predicate. Later matching elements are not taken, unlike with filter.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-049",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(1, 2, 5, 3, 1)\n              .dropWhile(x -> x < 3)\n              .forEach(System.out::print);\n    }\n}",
+    "options": [
+      "53",
+      "5",
+      "531",
+      "12"
+    ],
+    "answer": 2,
+    "explanation": "dropWhile discards only the leading run of matching elements. After the first failure every remaining element passes, including a later 1.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-050",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        IntStream.range(0, 10).skip(7).limit(5).forEach(System.out::print);\n    }\n}",
+    "options": [
+      "01234",
+      "78901",
+      "789",
+      "56789"
+    ],
+    "answer": 2,
+    "explanation": "Skipping seven of the values 0 to 9 leaves three. limit is a maximum, so asking for five causes no error.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-051",
+    "question": "What happens when this program is compiled and run with Java 17?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(1, 2).limit(-1).forEach(System.out::print);\n    }\n}",
+    "options": [
+      "It prints nothing",
+      "It throws IllegalArgumentException",
+      "It prints 12",
+      "It fails to compile"
+    ],
+    "answer": 1,
+    "explanation": "limit and skip reject negative arguments with IllegalArgumentException. The check happens when the method is called, and the compiler does not perform it.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-052",
+    "question": "What happens when this program is compiled and run with Java 17?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.iterate(1, x -> x)\n              .distinct()\n              .limit(2)\n              .forEach(System.out::print);\n    }\n}",
+    "options": [
+      "It throws IllegalStateException",
+      "It prints 1 and then never terminates",
+      "It prints 1 and terminates",
+      "It prints 11 and terminates"
+    ],
+    "answer": 1,
+    "explanation": "Only one distinct value can ever reach limit(2), so it waits forever for a second one. A short-circuiting operation ends a pipeline only if its condition can be met.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-053",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        List<String> names = new ArrayList<>(List.of(\"b\", \"a\"));\n        names.stream().sorted().forEach(System.out::print);\n        System.out.print(\" \" + names);\n    }\n}",
+    "options": [
+      "ba [a, b]",
+      "ab [b, a]",
+      "ba [b, a]",
+      "ab [a, b]"
+    ],
+    "answer": 1,
+    "explanation": "Stream operations do not modify their source. sorted orders the elements flowing through the pipeline only.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-054",
+    "question": "What happens when this program is compiled and run with Java 17?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        List<Integer> r = Stream.of(1, 2).toList();\n        r.add(3);\n        System.out.print(r);\n    }\n}",
+    "options": [
+      "It prints [1, 2, 3]",
+      "It fails to compile",
+      "It prints [1, 2]",
+      "It throws UnsupportedOperationException"
+    ],
+    "answer": 3,
+    "explanation": "Stream.toList(), added in Java 16, returns an unmodifiable list. Collect into an ArrayList when the result must be changed.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-055",
+    "question": "A requirement needs the indexes 0 to n-1 of a list processed in a pipeline. Which source expresses this most directly?",
+    "options": [
+      "Stream.of(list.size())",
+      "IntStream.rangeClosed(0, list.size())",
+      "IntStream.range(0, list.size())",
+      "Stream.iterate(0, i -> i + 1)"
+    ],
+    "answer": 2,
+    "explanation": "range excludes the upper bound and so covers exactly the valid indexes. rangeClosed goes one too far, iterate is unbounded, and Stream.of holds only the size.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-056",
+    "question": "The goal is to print the squares of 1 through 4. Which replacement for ____ is correct?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        ____\n            .map(x -> x * x)\n            .forEach(x -> System.out.print(x + \" \"));\n    }\n}",
+    "options": [
+      "IntStream.of(4)",
+      "IntStream.range(1, 4)",
+      "IntStream.iterate(1, x -> x + 1)",
+      "IntStream.rangeClosed(1, 4)"
+    ],
+    "answer": 3,
+    "explanation": "rangeClosed includes both ends. range stops at 3, of(4) has a single element, and an unlimited iterate never ends.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-057",
+    "question": "When should Stream.generate be preferred over Stream.iterate?",
+    "options": [
+      "When the stream must be finite without using limit",
+      "When each element must be computed from the element before it",
+      "When the elements must have a guaranteed encounter order",
+      "When each element comes from a supplier and does not depend on the previous one"
+    ],
+    "answer": 3,
+    "explanation": "generate calls a Supplier independently for each element and is unordered. iterate is ordered and derives each value from the previous one.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-058",
+    "question": "What is the key difference between collection.stream() and collection.iterator() style processing?",
+    "options": [
+      "A stream copies the collection first, while an iterator does not",
+      "A stream can remove source elements safely, while an iterator cannot",
+      "A stream always runs on several threads, while an iterator uses one",
+      "A stream drives the iteration internally, while iterator code pulls elements itself"
+    ],
+    "answer": 3,
+    "explanation": "Streams use internal iteration, which lets the library fuse and short-circuit operations. Streams are sequential by default, and Iterator is the one that offers remove().",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-059",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        int[] box = {0};\n        Stream<Integer> s = Stream.of(1, 2, 3).map(x -> {\n            box[0]++;\n            return x;\n        });\n        System.out.print(box[0] + \" \");\n        s.forEach(x -> { });\n        System.out.print(box[0]);\n    }\n}",
+    "options": [
+      "3 3",
+      "3 6",
+      "0 3",
+      "0 0"
+    ],
+    "answer": 2,
+    "explanation": "Building the pipeline runs no lambda, so the counter is still 0. The terminal operation then pushes three elements through map.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-stream-creation-and-pipelines-060",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        List<Integer> data = new ArrayList<>(List.of(1));\n        Stream<Integer> s = data.stream().map(x -> x * 10);\n        data.add(2);\n        System.out.print(s.map(String::valueOf)\n            .collect(Collectors.joining(\",\")));\n    }\n}",
+    "options": [
+      "10,2",
+      "10,20",
+      "10",
+      "1,2"
+    ],
+    "answer": 1,
+    "explanation": "Intermediate operations are deferred and the ArrayList source is late-binding, so the element added before the terminal operation is traversed and mapped too.",
+    "subtopic": "Stream creation and pipelines"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-001",
+    "question": "What must the function passed to filter be?",
+    "options": [
+      "A Predicate that returns true for elements to keep",
+      "A Function that returns a replacement for each element",
+      "A Predicate that returns true for elements to remove",
+      "A Consumer that deletes elements from the source"
+    ],
+    "answer": 0,
+    "explanation": "filter takes a Predicate. Elements for which it returns true continue down the pipeline, and the source is left unchanged.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-002",
+    "question": "Which statement best describes map?",
+    "options": [
+      "It keeps the element type and may only reduce the number of elements",
+      "It replaces the elements inside the source collection",
+      "It transforms each input element into exactly one output element, possibly of another type",
+      "It transforms each input element into zero or more output elements"
+    ],
+    "answer": 2,
+    "explanation": "map is a one-to-one transformation from T to R. One-to-many expansion is the job of flatMap, and neither modifies the source.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-003",
+    "question": "What should the mapper given to Stream.flatMap return for each element?",
+    "options": [
+      "An Iterator over the output elements",
+      "A List of the output elements",
+      "An Optional holding one output element",
+      "A Stream of the output elements"
+    ],
+    "answer": 3,
+    "explanation": "flatMap requires a function that returns a Stream. The contents of those streams are merged into one flat stream. A List must first be turned into a stream.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-004",
+    "question": "What is the documented main purpose of peek?",
+    "options": [
+      "To read the first element without consuming the stream",
+      "To transform elements without changing the element type",
+      "To end a pipeline by performing an action on each element",
+      "To observe elements as they flow past a point in the pipeline, mainly for debugging"
+    ],
+    "answer": 3,
+    "explanation": "peek is an intermediate operation intended mainly for debugging. It does not return the next element like a queue's peek, and it does not terminate the pipeline.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-005",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(1, 2, 3, 4, 5, 6)\n              .filter(x -> x % 2 == 0)\n              .map(x -> x * x)\n              .forEach(x -> System.out.print(x + \" \"));\n    }\n}",
+    "options": [
+      "4 16 36 ",
+      "1 9 25 ",
+      "2 4 6 ",
+      "1 4 9 16 25 36 "
+    ],
+    "answer": 0,
+    "explanation": "filter keeps 2, 4 and 6, and map then squares each of those values.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-006",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(1, 2, 3, 4)\n              .map(x -> x * 3)\n              .filter(x -> x % 2 == 0)\n              .forEach(x -> System.out.print(x + \" \"));\n    }\n}",
+    "options": [
+      "6 12 ",
+      "6 12 18 24 ",
+      "2 4 ",
+      "3 9 "
+    ],
+    "answer": 0,
+    "explanation": "Operation order matters. The values are tripled to 3, 6, 9 and 12 first, and the filter then tests the tripled values.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-007",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(\"aa\", \"b\")\n              .map(String::length)\n              .map(n -> n + \"!\")\n              .forEach(System.out::print);\n    }\n}",
+    "options": [
+      "3!",
+      "2!1!",
+      "21!",
+      "aa!b!"
+    ],
+    "answer": 1,
+    "explanation": "The first map changes the type from String to Integer. The second concatenates each number with a string, producing a String again.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-008",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        List<List<Integer>> n = List.of(List.of(1, 2), List.of(), List.of(3));\n        n.stream()\n         .flatMap(List::stream)\n         .forEach(System.out::print);\n    }\n}",
+    "options": [
+      "123",
+      "[1, 2][][3]",
+      "[1, 2, 3]",
+      "12"
+    ],
+    "answer": 0,
+    "explanation": "flatMap concatenates the contents of each inner stream. An empty inner list contributes no elements.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-009",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        List<List<Integer>> n = List.of(List.of(1, 2), List.of(3));\n        System.out.print(n.stream().map(List::stream).count() + \" \");\n        System.out.print(n.stream().flatMap(List::stream).count());\n    }\n}",
+    "options": [
+      "3 2",
+      "3 3",
+      "2 2",
+      "2 3"
+    ],
+    "answer": 3,
+    "explanation": "map produces one stream object per inner list, so there are two elements. flatMap merges the contents, giving three integers.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-010",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(\"a\", \"b\")\n              .peek(x -> System.out.print(\"p\" + x))\n              .map(String::toUpperCase)\n              .forEach(x -> System.out.print(x));\n    }\n}",
+    "options": [
+      "pApApBpB",
+      "paApbB",
+      "papbAB",
+      "ABpapb"
+    ],
+    "answer": 1,
+    "explanation": "Each element passes through peek, map and forEach before the next one starts. peek sees the value as it is before the later map.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-011",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(IntStream.of(1, 3, 5)\n            .filter(x -> x % 2 == 0)\n            .average()\n            .isPresent());\n    }\n}",
+    "options": [
+      "0.0",
+      "false",
+      "It throws ArithmeticException",
+      "true"
+    ],
+    "answer": 1,
+    "explanation": "When a filter removes every element, average returns an empty OptionalDouble. No division by zero happens and no default value is supplied.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-012",
+    "question": "Assume Java 17. What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        long n = Stream.of(1, 2, 3)\n            .peek(System.out::print)\n            .count();\n        System.out.print(\" \" + n);\n    }\n}",
+    "options": [
+      "123 3",
+      "123",
+      " 3",
+      "321 3"
+    ],
+    "answer": 2,
+    "explanation": "Since Java 9, count may get the size directly from a sized source and skip stages that cannot change it. peek is then never invoked, which is why it must not carry required logic.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-013",
+    "question": "Assume Java 17. What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        long n = Stream.of(1, 2, 3)\n            .peek(System.out::print)\n            .filter(x -> x > 1)\n            .count();\n        System.out.print(\" \" + n);\n    }\n}",
+    "options": [
+      "123 3",
+      "23 2",
+      " 2",
+      "123 2"
+    ],
+    "answer": 3,
+    "explanation": "A filter can change the number of elements, so the pipeline must be traversed to count them. peek sits before the filter and sees all three.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-014",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(1, 2, 3, 4)\n              .filter(x -> x > 2)\n              .peek(x -> System.out.print(\"p\" + x + \" \"))\n              .forEach(x -> { });\n    }\n}",
+    "options": [
+      "p1 p2 ",
+      "p1 p2 p3 p4 ",
+      "p3 p4 ",
+      "p4 "
+    ],
+    "answer": 2,
+    "explanation": "peek observes only the elements that reach its position. The filter before it removes 1 and 2.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-015",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Optional<Integer> r = Stream.of(1, 2, 3, 4)\n            .peek(x -> System.out.print(x))\n            .filter(x -> x % 2 == 0)\n            .findFirst();\n        System.out.print(\" \" + r.get());\n    }\n}",
+    "options": [
+      "12 2",
+      "2 2",
+      "1234 2",
+      "1234 4"
+    ],
+    "answer": 0,
+    "explanation": "findFirst is short-circuiting. Element 1 is rejected, element 2 passes, and nothing further is pulled from the source.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-016",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(1, 2, 3)\n              .map(x -> {\n                  System.out.print(\"m\" + x);\n                  return x * 10;\n              })\n              .limit(2)\n              .forEach(x -> System.out.print(\":\" + x + \" \"));\n    }\n}",
+    "options": [
+      "m1m2:10 :20 ",
+      "m1m2m3:10 :20 ",
+      "m1:10 m2:20 ",
+      "m1:10 m2:20 m3"
+    ],
+    "answer": 2,
+    "explanation": "Elements are processed one at a time, and limit stops the pipeline once two have passed, so the third element is never mapped.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-017",
+    "question": "What happens when this program is compiled and run with Java 17?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(\"a\", null, \"b\")\n              .map(String::toUpperCase)\n              .forEach(System.out::print);\n    }\n}",
+    "options": [
+      "It throws NullPointerException before printing anything",
+      "It prints A and then throws NullPointerException",
+      "It prints AB",
+      "It prints AnullB"
+    ],
+    "answer": 1,
+    "explanation": "Elements flow one by one, so the first is printed before the method reference is invoked on the null element and fails.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-018",
+    "question": "Which replacement for ____ makes the program print AB?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(\"a\", null, \"b\")\n              ____\n              .map(String::toUpperCase)\n              .forEach(System.out::print);\n    }\n}",
+    "options": [
+      ".filter(Objects::nonNull)",
+      ".peek(Objects::requireNonNull)",
+      ".map(Objects::toString)",
+      ".filter(Objects::isNull)"
+    ],
+    "answer": 0,
+    "explanation": "Nulls must be removed before a method is called on them. Objects::toString would turn null into the text null, and requireNonNull would throw.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-019",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(\"x\", null)\n              .map(String::valueOf)\n              .map(String::length)\n              .forEach(System.out::print);\n    }\n}",
+    "options": [
+      "11",
+      "10",
+      "1",
+      "14"
+    ],
+    "answer": 3,
+    "explanation": "String.valueOf(Object) converts a null reference to the four-character string null, so the lengths are 1 and 4 and nothing throws.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-020",
+    "question": "Which replacement for ____ prints the words of both sentences as to|be|or|not|",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(\"to be\", \"or not\")\n              ____\n              .forEach(w -> System.out.print(w + \"|\"));\n    }\n}",
+    "options": [
+      ".flatMap(s -> s.split(\" \"))",
+      ".map(s -> Arrays.stream(s.split(\" \")))",
+      ".map(s -> s.split(\" \"))",
+      ".flatMap(s -> Arrays.stream(s.split(\" \")))"
+    ],
+    "answer": 3,
+    "explanation": "split returns an array, which must be wrapped with Arrays.stream and flattened by flatMap. map alone leaves arrays or nested streams as the elements.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-021",
+    "question": "Why does this program fail to compile?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        List<List<String>> n = List.of(List.of(\"a\"));\n        n.stream()\n         .flatMap(x -> x)\n         .forEach(System.out::println);\n    }\n}",
+    "options": [
+      "The mapper returns a List, but flatMap requires a Stream",
+      "flatMap can be applied only to arrays",
+      "List.of cannot contain another List",
+      "The lambda parameter needs an explicit type"
+    ],
+    "answer": 0,
+    "explanation": "The identity lambda yields a List<String>, which is not a Stream. Use List::stream as the mapper.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-022",
+    "question": "Why does this program fail to compile?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        List<Integer> r = Stream.of(\"1\", \"2\")\n            .map(s -> s + 1)\n            .collect(Collectors.toList());\n    }\n}",
+    "options": [
+      "The map step produces Stream<String>, which cannot be collected into List<Integer>",
+      "map may not change the value of an element",
+      "Collectors.toList() works only with String elements",
+      "A String cannot be added to an int inside a lambda"
+    ],
+    "answer": 0,
+    "explanation": "Adding an int to a String is string concatenation, so the elements are still strings. Parse them with Integer::parseInt before adding.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-023",
+    "question": "Why does this program fail to compile?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(1, 2)\n              .filter(x -> x % 2)\n              .forEach(System.out::println);\n    }\n}",
+    "options": [
+      "The remainder operator cannot be used on an Integer",
+      "The lambda returns an int, but a Predicate must return boolean",
+      "filter must be followed by map",
+      "forEach cannot use a method reference"
+    ],
+    "answer": 1,
+    "explanation": "Java does not treat nonzero integers as true. The condition has to be a boolean expression such as x % 2 != 0.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-024",
+    "question": "Why does this program fail to compile?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        int total = 0;\n        Stream.of(1, 2)\n              .peek(x -> total += x)\n              .forEach(x -> { });\n    }\n}",
+    "options": [
+      "An Integer cannot be added to an int",
+      "peek does not accept a lambda with a parameter",
+      "A local variable modified inside a lambda is not effectively final",
+      "forEach requires a non-empty body"
+    ],
+    "answer": 2,
+    "explanation": "A lambda may capture only local variables that are final or effectively final. Use a reduction such as mapToInt followed by sum.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-025",
+    "question": "The program should print 6. Which replacement for ____ is correct?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        int r = Stream.of(\"1\", \"2\", \"3\")\n            ____\n            .sum();\n        System.out.print(r);\n    }\n}",
+    "options": [
+      ".flatMap(Integer::parseInt)",
+      ".mapToInt(Integer::parseInt)",
+      ".map(Integer::parseInt)",
+      ".mapToObj(Integer::parseInt)"
+    ],
+    "answer": 1,
+    "explanation": "sum exists on primitive streams, so mapToInt is required. map would give a Stream<Integer>, which has no sum method.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-026",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(Stream.of(\"ab\", \"cde\")\n            .mapToInt(String::length)\n            .map(n -> n * n)\n            .sum());\n    }\n}",
+    "options": [
+      "25",
+      "10",
+      "5",
+      "13"
+    ],
+    "answer": 3,
+    "explanation": "The lengths 2 and 3 are squared to 4 and 9 and then added.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-027",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        IntStream.of(1, 2)\n                 .asDoubleStream()\n                 .map(x -> x / 2)\n                 .forEach(x -> System.out.print(x + \" \"));\n    }\n}",
+    "options": [
+      "0.0 1.0 ",
+      "0.5 1.0 ",
+      "0.5 1 ",
+      "0 1 "
+    ],
+    "answer": 1,
+    "explanation": "After asDoubleStream the division is floating-point, and printing a double always shows a decimal part.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-028",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        IntStream.of(1, 2, 3)\n                 .map(x -> x / 2)\n                 .forEach(System.out::print);\n    }\n}",
+    "options": [
+      "011",
+      "012",
+      "112",
+      "0.51.01.5"
+    ],
+    "answer": 0,
+    "explanation": "IntStream.map stays in int, so division truncates: 1/2 is 0, 2/2 is 1 and 3/2 is 1.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-029",
+    "question": "How does IntStream.map differ from IntStream.mapToObj?",
+    "options": [
+      "map can remove elements, while mapToObj cannot",
+      "map is lazy, while mapToObj is a terminal operation",
+      "map must produce int values, while mapToObj produces a stream of objects",
+      "map boxes every element, while mapToObj never allocates"
+    ],
+    "answer": 2,
+    "explanation": "The difference is the result type: map returns IntStream and mapToObj returns Stream<U>. Both are lazy, one-to-one intermediate operations.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-030",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        IntStream.rangeClosed(1, 3)\n                 .flatMap(x -> IntStream.range(0, x))\n                 .forEach(System.out::print);\n    }\n}",
+    "options": [
+      "012",
+      "010012",
+      "001012",
+      "123"
+    ],
+    "answer": 2,
+    "explanation": "The inputs 1, 2 and 3 expand to 0, then 0 1, then 0 1 2, and these are joined in order.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-031",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(1, 2, 3)\n              .flatMap(x -> Stream.of(x, -x))\n              .forEach(x -> System.out.print(x + \" \"));\n    }\n}",
+    "options": [
+      "-1 1 -2 2 -3 3 ",
+      "1 2 3 ",
+      "1 2 3 -1 -2 -3 ",
+      "1 -1 2 -2 3 -3 "
+    ],
+    "answer": 3,
+    "explanation": "Each element is replaced by its own inner stream, and the inner streams are consumed in the encounter order of the outer elements.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-032",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(1, 2, 3, 4)\n              .flatMap(x -> x % 2 == 0 ? Stream.of(x, x) : Stream.empty())\n              .forEach(System.out::print);\n    }\n}",
+    "options": [
+      "11223344",
+      "24",
+      "1234",
+      "2244"
+    ],
+    "answer": 3,
+    "explanation": "flatMap can filter and expand at the same time. Returning an empty stream drops an element, and returning two values duplicates it.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-033",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(Optional.of(\"a\"), Optional.<String>empty(), Optional.of(\"c\"))\n              .flatMap(Optional::stream)\n              .forEach(System.out::print);\n    }\n}",
+    "options": [
+      "ac",
+      "anullc",
+      "a",
+      "Optional[a]Optional[c]"
+    ],
+    "answer": 0,
+    "explanation": "Optional.stream, added in Java 9, yields one element for a present value and none for an empty Optional, so flatMap unwraps and filters in one step.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-034",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(Optional.of(\"5\")\n            .map(s -> Optional.of(s + \"0\")));\n    }\n}",
+    "options": [
+      "Optional[5]0",
+      "Optional[50]",
+      "Optional[Optional[50]]",
+      "50"
+    ],
+    "answer": 2,
+    "explanation": "Optional.map wraps whatever the function returns, so returning an Optional nests it. flatMap would avoid the extra layer.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-035",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        int[][] g = {{1, 2}, {3}};\n        System.out.print(Arrays.stream(g)\n            .flatMapToInt(Arrays::stream)\n            .map(x -> x * 2)\n            .sum());\n    }\n}",
+    "options": [
+      "3",
+      "6",
+      "12",
+      "9"
+    ],
+    "answer": 2,
+    "explanation": "flatMapToInt flattens the int arrays into one IntStream of 1, 2, 3. Doubling and adding gives 12.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-036",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        List<List<List<Integer>>> n = List.of(\n            List.of(List.of(1), List.of(2)),\n            List.of(List.of(3)));\n        n.stream()\n         .flatMap(List::stream)\n         .forEach(System.out::print);\n    }\n}",
+    "options": [
+      "[1, 2, 3]",
+      "[[1], [2]][[3]]",
+      "123",
+      "[1][2][3]"
+    ],
+    "answer": 3,
+    "explanation": "One flatMap removes exactly one level of nesting, leaving the inner lists as elements. A second flatMap would be needed to reach the integers.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-037",
+    "question": "A record models an order. Which replacement for ____ prints all items as abc?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    record Order(List<String> items) { }\n    public static void main(String[] args) {\n        List<Order> orders = List.of(\n            new Order(List.of(\"a\", \"b\")),\n            new Order(List.of(\"c\")));\n        orders.stream()\n              ____\n              .forEach(System.out::print);\n    }\n}",
+    "options": [
+      ".map(Order::items)",
+      ".map(o -> o.items().stream())",
+      ".flatMap(Order::items)",
+      ".flatMap(o -> o.items().stream())"
+    ],
+    "answer": 3,
+    "explanation": "The mapper must turn each order into a stream of its items. Returning the list itself is a type error for flatMap, and map keeps the nesting.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-038",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        List<Integer> a = List.of(1, 2);\n        List<Integer> b = List.of(10, 20);\n        a.stream()\n         .flatMap(x -> b.stream().map(y -> x + y))\n         .forEach(x -> System.out.print(x + \" \"));\n    }\n}",
+    "options": [
+      "11 21 ",
+      "11 22 ",
+      "11 21 12 22 ",
+      "11 12 21 22 "
+    ],
+    "answer": 2,
+    "explanation": "For each value of the first list, the whole second list is traversed. This produces every pair in outer-then-inner order.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-039",
+    "question": "flatMap(f) replaces each element with all the items of the list f(element), keeping order. keep(p) passes matching elements and count returns how many arrive. What is printed?",
+    "codeLanguage": "pseudocode",
+    "codeFileName": "Pseudocode.txt",
+    "code": "words = [\"ab\", \"\", \"cab\"]\nn = words.flatMap(w -> characters of w).keep(c -> c == 'a' or c == 'b').count()\nprint n",
+    "options": [
+      "5",
+      "3",
+      "4",
+      "2"
+    ],
+    "answer": 2,
+    "explanation": "The characters are a, b, c, a, b, and the empty word adds none. Four of them are a or b.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-040",
+    "question": "map transforms each element, keep passes matching elements, and toList gathers them in order. / means integer division. What is printed?",
+    "codeLanguage": "pseudocode",
+    "codeFileName": "Pseudocode.txt",
+    "code": "print [3, 8, 11, 14].map(v -> v / 3).keep(v -> v % 2 == 1).toList()",
+    "options": [
+      "[3, 11]",
+      "[1, 3]",
+      "[1, 2, 3, 4]",
+      "[2, 4]"
+    ],
+    "answer": 1,
+    "explanation": "Integer division gives 1, 2, 3 and 4. The odd results are 1 and 3, and the list holds the mapped values, not the originals.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-041",
+    "question": "A sequential lazy pipeline sends each element through all stages before taking the next. log appends its text to the output and passes the element on. What is the output?",
+    "codeLanguage": "pseudocode",
+    "codeFileName": "Pseudocode.txt",
+    "code": "[1, 2, 3].peek(v -> log(\"a\" + v)).keep(v -> v != 2).peek(v -> log(\"b\" + v)).forEach(v -> nothing)",
+    "options": [
+      "a1 a2 a3 b1 b3",
+      "a1 b1 a2 b2 a3 b3",
+      "a1 b1 a3 b3",
+      "a1 b1 a2 a3 b3"
+    ],
+    "answer": 3,
+    "explanation": "Every element is logged by the first stage. Element 2 is then rejected, so it never reaches the second log.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-042",
+    "question": "A pipeline has a costly map step and a filter that does not depend on the mapped result. Which order is preferable?",
+    "options": [
+      "peek first, so that the mapping is cached for reuse",
+      "map first, because filter can only follow map",
+      "filter first, so the costly mapping runs only for elements that survive",
+      "Either order, because the stream library reorders them automatically"
+    ],
+    "answer": 2,
+    "explanation": "Streams execute stages in the order written. Filtering early avoids work on elements that would be discarded anyway.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-043",
+    "question": "Which use of peek is risky enough to be considered a bug?",
+    "options": [
+      "Relying on it to perform a required update for every source element",
+      "Printing elements just after a filter to check the condition",
+      "Logging values between two stages while debugging",
+      "Counting observed values temporarily during an investigation"
+    ],
+    "answer": 0,
+    "explanation": "peek runs only for elements that are actually pulled past it, and the library may skip it altogether. Required side effects do not belong there.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-044",
+    "question": "Which summary of filter, map and flatMap is correct regarding the number of output elements?",
+    "options": [
+      "filter yields at most the input count, map the same count, and flatMap any count",
+      "All three always yield the same count as the input",
+      "filter and map yield any count, while flatMap yields at least the input count",
+      "filter yields the same count, map at most the input count, and flatMap at least the input count"
+    ],
+    "answer": 0,
+    "explanation": "filter can only drop elements and map is one-to-one. flatMap may produce nothing, one or many items for each input.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-045",
+    "question": "Which replacement for ____ keeps only words that are non-empty and do not start with x, printing abcd?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\nimport java.util.function.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Predicate<String> empty = String::isEmpty;\n        Predicate<String> x = s -> s.startsWith(\"x\");\n        Stream.of(\"ab\", \"\", \"xy\", \"cd\")\n              .filter(____)\n              .forEach(System.out::print);\n    }\n}",
+    "options": [
+      "empty.negate().or(x.negate())",
+      "empty.negate().and(x.negate())",
+      "empty.and(x).negate()",
+      "empty.or(x)"
+    ],
+    "answer": 1,
+    "explanation": "Both conditions must be false, so the negations are joined with and. The empty string and the word starting with x each fail one side of the condition.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-046",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\nimport java.util.function.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Predicate<Integer> even = n -> n % 2 == 0;\n        Stream.of(1, 2, 3, 4)\n              .filter(Predicate.not(even))\n              .forEach(System.out::print);\n    }\n}",
+    "options": [
+      "13",
+      "1234",
+      "31",
+      "24"
+    ],
+    "answer": 0,
+    "explanation": "Predicate.not, added in Java 11, returns the negation of a predicate, so only the odd numbers pass in their original order.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-047",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\nimport java.util.function.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Function<Integer, Integer> add = x -> x + 1;\n        Function<Integer, Integer> dbl = x -> x * 2;\n        Stream.of(3).map(add.andThen(dbl)).forEach(System.out::print);\n        System.out.print(\" \");\n        Stream.of(3).map(add.compose(dbl)).forEach(System.out::print);\n    }\n}",
+    "options": [
+      "8 8",
+      "7 8",
+      "8 7",
+      "7 7"
+    ],
+    "answer": 2,
+    "explanation": "andThen applies the receiving function first, giving (3 + 1) * 2. compose applies its argument first, giving 3 * 2 + 1.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-048",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(1, 2, 3)\n              .filter(x -> x > 1)\n              .filter(x -> x < 3)\n              .forEach(System.out::print);\n    }\n}",
+    "options": [
+      "2",
+      "23",
+      "123",
+      "13"
+    ],
+    "answer": 0,
+    "explanation": "Consecutive filters act like a logical AND, so an element must satisfy both.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-049",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(1, 2, 3)\n              .filter(x -> {\n                  System.out.print(\"A\" + x);\n                  return x > 1;\n              })\n              .filter(x -> {\n                  System.out.print(\"B\" + x);\n                  return true;\n              })\n              .forEach(x -> { });\n    }\n}",
+    "options": [
+      "A2B2A3B3",
+      "A1B1A2B2A3B3",
+      "A1A2B2A3B3",
+      "A1A2A3B2B3"
+    ],
+    "answer": 2,
+    "explanation": "An element rejected by the first filter never reaches the second. Accepted elements move to the next filter immediately.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-050",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        List<StringBuilder> list = List.of(new StringBuilder(\"a\"));\n        list.stream()\n            .peek(sb -> sb.append(\"!\"))\n            .forEach(x -> { });\n        System.out.print(list.get(0));\n    }\n}",
+    "options": [
+      "a",
+      "a!",
+      "!a",
+      "It throws UnsupportedOperationException"
+    ],
+    "answer": 1,
+    "explanation": "The list cannot be structurally changed, but the objects it refers to are still mutable. peek receives the same reference, so the mutation is visible. Such side effects are best avoided.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-051",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        String[] data = {\"a\", \"b\"};\n        Arrays.stream(data)\n              .map(String::toUpperCase)\n              .forEach(x -> { });\n        System.out.print(String.join(\"\", data));\n    }\n}",
+    "options": [
+      "ab",
+      "A",
+      "aAbB",
+      "AB"
+    ],
+    "answer": 0,
+    "explanation": "map produces new values for the downstream stages only. It never writes them back to the source array, and strings are immutable.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-052",
+    "question": "The goal is to replace the list contents with upper-case values using a stream. Which replacement for ____ is correct?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        List<String> names = new ArrayList<>(List.of(\"a\", \"b\"));\n        ____\n        System.out.print(names);\n    }\n}",
+    "options": [
+      "names.stream().map(String::toUpperCase);",
+      "names.stream().map(String::toUpperCase).toList();",
+      "names.stream().peek(String::toUpperCase).toList();",
+      "names = names.stream().map(String::toUpperCase).toList();"
+    ],
+    "answer": 3,
+    "explanation": "The result of a pipeline must be assigned to be kept. peek ignores the returned value, and a pipeline without a terminal operation does nothing.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-053",
+    "question": "This program prints [a, b] instead of [A, B]. What is the cause?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        List<String> r = Stream.of(\"a\", \"b\")\n            .peek(String::toUpperCase)\n            .collect(Collectors.toList());\n        System.out.print(r);\n    }\n}",
+    "options": [
+      "peek runs after the collector has finished",
+      "collect restores the original elements",
+      "toUpperCase changes only the first character",
+      "peek discards the value returned by the action, so map is needed"
+    ],
+    "answer": 3,
+    "explanation": "peek takes a Consumer. Since strings are immutable and the returned upper-case string is thrown away, the elements are unchanged.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-054",
+    "question": "What happens when this program is compiled and run with Java 17?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(1, 0, 2)\n              .map(x -> 10 / x)\n              .filter(x -> x > 0)\n              .forEach(System.out::print);\n    }\n}",
+    "options": [
+      "It throws ArithmeticException before printing",
+      "It prints 10 and then throws ArithmeticException",
+      "It prints 10Infinity5",
+      "It prints 105"
+    ],
+    "answer": 1,
+    "explanation": "The first element completes the whole pipeline before the second is mapped. Integer division by zero then throws.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-055",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(1, 0, 2)\n              .filter(x -> x != 0)\n              .map(x -> 10 / x)\n              .forEach(x -> System.out.print(x + \";\"));\n    }\n}",
+    "options": [
+      "5;10;",
+      "10;5;",
+      "10;",
+      "10;0;5;"
+    ],
+    "answer": 1,
+    "explanation": "The filter removes zero before the division is attempted, and the remaining elements keep their order.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-056",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Object[] items = {1, \"a\", 2.5, \"b\"};\n        Arrays.stream(items)\n              .filter(String.class::isInstance)\n              .map(String.class::cast)\n              .forEach(System.out::print);\n    }\n}",
+    "options": [
+      "1a2.5b",
+      "ab",
+      "12.5",
+      "It throws ClassCastException"
+    ],
+    "answer": 1,
+    "explanation": "isInstance keeps only String objects, so the following cast is always safe.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-057",
+    "question": "What happens when this program is compiled and run with Java 17?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.<Object>of(\"a\", 1)\n              .map(o -> (String) o)\n              .forEach(System.out::print);\n    }\n}",
+    "options": [
+      "It prints a and silently skips 1",
+      "It prints a and then throws ClassCastException",
+      "It fails to compile",
+      "It prints a1"
+    ],
+    "answer": 1,
+    "explanation": "A cast from Object to String compiles, but it is checked at run time and fails for the Integer element.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-058",
+    "question": "When is flatMap the right choice instead of map?",
+    "options": [
+      "When each input must be converted to exactly one value of another type",
+      "When elements must be discarded based only on a boolean test",
+      "When each input can yield several values that should form one stream",
+      "When an action must be observed without changing elements"
+    ],
+    "answer": 2,
+    "explanation": "Flattening is needed for nested results. A single conversion suits map, a boolean test suits filter and observation suits peek.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-059",
+    "question": "Assume Java 17. What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(1)\n              .flatMap(x -> Stream.iterate(1, n -> n + 1))\n              .limit(3)\n              .forEach(System.out::print);\n    }\n}",
+    "options": [
+      "It never terminates",
+      "123",
+      "111",
+      "1"
+    ],
+    "answer": 1,
+    "explanation": "In Java 10 and later, flatMap respects downstream short-circuiting and pulls from the inner stream lazily, so limit can stop an infinite inner stream.",
+    "subtopic": "filter, map, flatMap, and peek"
+  },
+  {
+    "id": "java-streams-api-filter-map-flatmap-and-peek-060",
+    "question": "What happens to each stream returned by a flatMap mapper after its contents have been placed into the pipeline?",
+    "options": [
+      "It stays open until the program exits",
+      "It can be reused for the next element",
+      "It is converted into a list kept by the outer stream",
+      "It is closed"
+    ],
+    "answer": 3,
+    "explanation": "The Stream.flatMap contract closes every mapped stream after its contents are consumed, which matters for inner streams that hold resources.",
+    "subtopic": "filter, map, flatMap, and peek"
+  }
+]
