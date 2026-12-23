@@ -9,14 +9,15 @@ Create a high-quality, interview-focused MCQ question bank for the topic details
 ====================================================================
 
 MAIN TOPIC:
-[Transactions and SQL]
+[Streams API]
 
 SUBTOPICS:
 [
-ACID properties
-Isolation levels and anomalies
-Locks and optimistic concurrency
-Pagination and batch operations
+Stream creation and pipelines
+filter, map, flatMap, and peek
+Sorting, grouping, and reduction
+Collectors and downstream collectors
+Parallel streams and their trade-offs
 ]
 
 OPTIONAL SETTINGS (leave as-is or edit):

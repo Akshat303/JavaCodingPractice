@@ -2782,5 +2782,1793 @@
     "answer": 0,
     "explanation": "The elements are squared to 1, 4 and 9 before the reduction adds them.",
     "subtopic": "Sorting, grouping, and reduction"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-001",
+    "question": "What is the role of a Collector passed to Stream.collect?",
+    "options": [
+      "It is a predicate that decides when the stream stops",
+      "It is an intermediate operation that buffers elements for later stages",
+      "It is a data source that creates a new stream",
+      "It describes how to accumulate elements into a result container and optionally finish it"
+    ],
+    "answer": 3,
+    "explanation": "A Collector is a recipe for mutable reduction: create a container, add elements, combine partial containers and finish. collect itself is the terminal operation.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-002",
+    "question": "Which four functions can a Collector supply, apart from its characteristics?",
+    "options": [
+      "supplier, accumulator, combiner and finisher",
+      "source, filter, mapper and terminal",
+      "producer, consumer, sorter and closer",
+      "supplier, predicate, comparator and iterator"
+    ],
+    "answer": 0,
+    "explanation": "The supplier creates the container, the accumulator adds an element, the combiner merges containers and the finisher produces the final result.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-003",
+    "question": "Which statement about the List returned by Collectors.toList() is accurate?",
+    "options": [
+      "It is guaranteed to be thread-safe",
+      "Its concrete type and mutability are not guaranteed by the contract",
+      "It is guaranteed to be an ArrayList",
+      "It is guaranteed to be unmodifiable"
+    ],
+    "answer": 1,
+    "explanation": "The specification makes no promise about type, mutability or thread safety. Use toCollection to choose an implementation.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-004",
+    "question": "Which replacement for ____ guarantees that the result is a LinkedList?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        List<Integer> r = Stream.of(1, 2)\n            .collect(____);\n        System.out.print(r.getClass().getSimpleName());\n    }\n}",
+    "options": [
+      "Collectors.toUnmodifiableList()",
+      "Collectors.toSet()",
+      "Collectors.toList()",
+      "Collectors.toCollection(LinkedList::new)"
+    ],
+    "answer": 3,
+    "explanation": "toCollection uses the supplier that the caller provides. The other collectors choose their own implementation, and toSet does not even produce a List.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-005",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Set<Integer> s = Stream.of(3, 1, 3, 2)\n            .collect(Collectors.toCollection(LinkedHashSet::new));\n        System.out.print(s);\n    }\n}",
+    "options": [
+      "[3, 1, 3, 2]",
+      "[3, 1, 2]",
+      "[2, 1, 3]",
+      "[1, 2, 3]"
+    ],
+    "answer": 1,
+    "explanation": "A LinkedHashSet drops duplicates and keeps first-insertion order.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-006",
+    "question": "What happens when this program is compiled and run with Java 17?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        List<Integer> r = Stream.of(1, 2)\n            .collect(Collectors.toUnmodifiableList());\n        r.set(0, 9);\n        System.out.print(r);\n    }\n}",
+    "options": [
+      "It prints [9, 2]",
+      "It throws UnsupportedOperationException",
+      "It fails to compile",
+      "It prints [1, 2]"
+    ],
+    "answer": 1,
+    "explanation": "An unmodifiable list rejects replacement as well as adding and removing.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-007",
+    "question": "What happens when this program is compiled and run with Java 17?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(\"a\", null)\n              .collect(Collectors.toUnmodifiableList());\n        System.out.print(\"ok\");\n    }\n}",
+    "options": [
+      "It prints ok",
+      "It throws IllegalArgumentException",
+      "It throws NullPointerException",
+      "It fails to compile"
+    ],
+    "answer": 2,
+    "explanation": "The unmodifiable collectors, added in Java 10, do not accept null elements.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-008",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(Stream.of(\"a\", \"b\", \"c\")\n            .collect(Collectors.joining(\", \", \"{\", \"}\")));\n    }\n}",
+    "options": [
+      "{a, b, c}",
+      "a, b, c",
+      "{a}, {b}, {c}",
+      "{a, b, c, }"
+    ],
+    "answer": 0,
+    "explanation": "The prefix and suffix wrap the whole result once, and the delimiter appears only between elements.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-009",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(Stream.<String>empty()\n            .collect(Collectors.joining(\",\", \"<\", \">\")));\n    }\n}",
+    "options": [
+      "It throws NoSuchElementException",
+      "null",
+      "<>",
+      "<,>"
+    ],
+    "answer": 2,
+    "explanation": "For an empty stream, this joining collector still returns the prefix followed by the suffix.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-010",
+    "question": "Why does this program fail to compile?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        String s = Stream.of(1, 2)\n            .collect(Collectors.joining(\"-\"));\n    }\n}",
+    "options": [
+      "The delimiter must be a char",
+      "joining cannot be given only a delimiter",
+      "joining requires CharSequence elements, but the elements are Integers",
+      "collect cannot return a String"
+    ],
+    "answer": 2,
+    "explanation": "Convert the numbers first, for example with map(String::valueOf).",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-011",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Map<String, Integer> m = Stream.of(\"aaa\", \"b\")\n            .collect(Collectors.toMap(s -> s, String::length, (x, y) -> x, TreeMap::new));\n        System.out.print(m);\n    }\n}",
+    "options": [
+      "{3=aaa, 1=b}",
+      "{aaa=3, b=1}",
+      "{aaa=aaa, b=b}",
+      "{b=1, aaa=3}"
+    ],
+    "answer": 1,
+    "explanation": "The first function produces keys and the second values. The TreeMap orders the keys.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-012",
+    "question": "What happens when this program is compiled and run with Java 17?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(\"a\", \"b\", \"a\")\n              .collect(Collectors.toMap(s -> s, s -> 1));\n        System.out.print(\"ok\");\n    }\n}",
+    "options": [
+      "It fails to compile",
+      "It prints ok",
+      "It throws ClassCastException",
+      "It throws IllegalStateException"
+    ],
+    "answer": 3,
+    "explanation": "The two-argument toMap does not permit duplicate keys. A merge function is needed to resolve them.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-013",
+    "question": "Which replacement for ____ counts repeated words and prints {a=2, b=1}?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Map<String, Integer> m = Stream.of(\"a\", \"b\", \"a\")\n            .collect(Collectors.toMap(s -> s, s -> 1, ____));\n        System.out.print(m);\n    }\n}",
+    "options": [
+      "(x, y) -> y",
+      "(x, y) -> x",
+      "Integer::sum",
+      "TreeMap::new"
+    ],
+    "answer": 2,
+    "explanation": "The merge function combines the old and new values for a duplicate key. Keeping either one alone would leave the count at 1.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-014",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Map<Integer, String> m = Stream.of(\"ab\", \"c\", \"de\")\n            .collect(Collectors.toMap(String::length, s -> s, (first, next) -> next, TreeMap::new));\n        System.out.print(m);\n    }\n}",
+    "options": [
+      "{1=c, 2=de}",
+      "{1=c, 2=abde}",
+      "{1=c, 2=ab}",
+      "{2=de, 1=c}"
+    ],
+    "answer": 0,
+    "explanation": "The merge function returns the newer value, so de replaces ab under key 2.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-015",
+    "question": "What happens when this program is compiled and run with Java 17?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(\"a\")\n              .collect(Collectors.toMap(s -> s, s -> (String) null));\n        System.out.print(\"ok\");\n    }\n}",
+    "options": [
+      "It throws IllegalStateException",
+      "It prints ok",
+      "It fails to compile",
+      "It throws NullPointerException"
+    ],
+    "answer": 3,
+    "explanation": "toMap merges entries through Map operations that reject null values, even though HashMap itself allows them.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-016",
+    "question": "Which argument of the four-argument Collectors.toMap lets the caller choose the map implementation?",
+    "options": [
+      "The third, the merge function",
+      "The second, the value mapper",
+      "The fourth, a supplier of an empty map",
+      "The first, the key mapper"
+    ],
+    "answer": 2,
+    "explanation": "The order is key mapper, value mapper, merge function and map factory.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-017",
+    "question": "A collection of users has unique ids, and fast lookup of one user by id is needed. Which collector fits best?",
+    "options": [
+      "toMap from id to user",
+      "partitioningBy id",
+      "groupingBy id, giving a list per user",
+      "joining the ids into one string"
+    ],
+    "answer": 0,
+    "explanation": "toMap gives a direct key-to-value map and fails loudly if the uniqueness assumption is broken. groupingBy would wrap each user in a needless list.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-018",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        record E(String dept, String name) { }\n        Map<String, List<String>> m = Stream.of(new E(\"x\", \"Ann\"), new E(\"y\", \"Bob\"), new E(\"x\", \"Cat\"))\n            .collect(Collectors.groupingBy(E::dept, TreeMap::new,\n                Collectors.mapping(E::name, Collectors.toList())));\n        System.out.print(m);\n    }\n}",
+    "options": [
+      "{Ann=x, Bob=y, Cat=x}",
+      "{y=[Bob], x=[Ann, Cat]}",
+      "{x=2, y=1}",
+      "{x=[Ann, Cat], y=[Bob]}"
+    ],
+    "answer": 3,
+    "explanation": "mapping transforms each element before the downstream list receives it, so the groups hold names rather than records.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-019",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Map<Boolean, List<Integer>> m = Stream.of(1, 2, 3, 4)\n            .collect(Collectors.partitioningBy(x -> x > 2,\n                Collectors.mapping(x -> x * 10, Collectors.toList())));\n        System.out.print(m);\n    }\n}",
+    "options": [
+      "{false=[1, 2], true=[3, 4]}",
+      "{false=[10, 20], true=[30, 40]}",
+      "{false=[], true=[10, 20, 30, 40]}",
+      "{true=[30, 40], false=[10, 20]}"
+    ],
+    "answer": 1,
+    "explanation": "Partitioning tests the original element. The mapping is applied afterwards inside each partition.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-020",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        var result = Stream.of(1, 3, 4)\n            .collect(Collectors.groupingBy(x -> x % 2, TreeMap::new,\n                Collectors.filtering(x -> x > 3, Collectors.toList())));\n        System.out.print(result);\n    }\n}",
+    "options": [
+      "{0=[4]}",
+      "{0=[4], 1=[]}",
+      "{1=[], 0=[4]}",
+      "{0=[4], 1=[3]}"
+    ],
+    "answer": 1,
+    "explanation": "The filtering collector runs after the key has been created, so a group with no matching element stays with an empty list.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-021",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(Stream.of(1, 3, 4)\n            .filter(x -> x > 3)\n            .collect(Collectors.groupingBy(x -> x % 2)));\n    }\n}",
+    "options": [
+      "{0=[4], 1=[]}",
+      "{0=[4]}",
+      "{1=[]}",
+      "{0=[4], 1=[3]}"
+    ],
+    "answer": 1,
+    "explanation": "Filtering the stream before grouping removes elements before any key is created, so the odd group never appears.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-022",
+    "question": "Which replacement for ____ collects the distinct letters of each group into a set and prints {2=[a, b, c]}?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Map<Integer, Set<String>> m = Stream.of(\"ab\", \"bc\")\n            .collect(Collectors.groupingBy(String::length,\n                ____));\n        System.out.print(m);\n    }\n}",
+    "options": [
+      "Collectors.flatMapping(s -> s.split(\"\"), Collectors.toSet())",
+      "Collectors.mapping(s -> Stream.of(s.split(\"\")), Collectors.toSet())",
+      "Collectors.mapping(s -> s, Collectors.toSet())",
+      "Collectors.flatMapping(s -> Stream.of(s.split(\"\")), Collectors.toSet())"
+    ],
+    "answer": 3,
+    "explanation": "flatMapping, added in Java 9, takes a mapper that returns a stream and merges the contents into the downstream collector. mapping would store the stream objects themselves.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-023",
+    "question": "What is a downstream collector?",
+    "options": [
+      "A collector applied to the elements or values handled by another collector",
+      "A collector that runs after the stream has been closed",
+      "A collector that processes elements in reverse order",
+      "A second terminal operation chained after collect"
+    ],
+    "answer": 0,
+    "explanation": "Collectors such as groupingBy, mapping and collectingAndThen accept another collector and compose with it inside a single terminal operation.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-024",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        var result = Stream.of(\"a\", \"b\")\n            .collect(Collectors.collectingAndThen(Collectors.toList(), List::size));\n        System.out.print(result);\n    }\n}",
+    "options": [
+      "ab",
+      "[a, b]",
+      "2",
+      "1"
+    ],
+    "answer": 2,
+    "explanation": "collectingAndThen first builds the list and then applies the finishing function to it.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-025",
+    "question": "Which replacement for ____ makes the group counts Integer values and prints {a=2}?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Map<String, Integer> m = Stream.of(\"a\", \"a\")\n            .collect(Collectors.groupingBy(s -> s,\n                ____));\n        System.out.print(m);\n    }\n}",
+    "options": [
+      "Collectors.mapping(Long::intValue, Collectors.counting())",
+      "Collectors.counting()",
+      "Collectors.collectingAndThen(Collectors.counting(), Long::intValue)",
+      "Collectors.collectingAndThen(Long::intValue, Collectors.counting())"
+    ],
+    "answer": 2,
+    "explanation": "The conversion must run on the result of counting, so the downstream collector comes first and the finisher second.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-026",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        List<Integer> r = Stream.of(2, 1)\n            .collect(Collectors.collectingAndThen(Collectors.toList(), x -> {\n                Collections.sort(x);\n                return List.copyOf(x);\n            }));\n        System.out.print(r);\n    }\n}",
+    "options": [
+      "[1, 2]",
+      "[2, 1]",
+      "[1]",
+      "It throws UnsupportedOperationException"
+    ],
+    "answer": 0,
+    "explanation": "The list is sorted while it is still the mutable intermediate result, and only then copied into an unmodifiable list.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-027",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(Stream.of(1, 2)\n            .collect(Collectors.averagingInt(x -> x)));\n    }\n}",
+    "options": [
+      "1",
+      "1.5",
+      "OptionalDouble[1.5]",
+      "2"
+    ],
+    "answer": 1,
+    "explanation": "averagingInt produces a Double, not an integer average and not an Optional.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-028",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(Stream.<Integer>empty()\n            .collect(Collectors.averagingInt(x -> x)));\n    }\n}",
+    "options": [
+      "NaN",
+      "0.0",
+      "OptionalDouble.empty",
+      "null"
+    ],
+    "answer": 1,
+    "explanation": "The averaging collectors return 0.0 for no elements, unlike IntStream.average which returns an empty OptionalDouble.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-029",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        IntSummaryStatistics st = Stream.of(\"a\", \"abc\")\n            .collect(Collectors.summarizingInt(String::length));\n        System.out.print(st.getCount() + \" \" + st.getSum() + \" \" + st.getMax());\n    }\n}",
+    "options": [
+      "4 2 3",
+      "2 3 4",
+      "2 4 1",
+      "2 4 3"
+    ],
+    "answer": 3,
+    "explanation": "summarizingInt applies the function to each element and records count, sum, min, max and average of the results.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-030",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(Stream.of(4, 2, 7)\n            .collect(Collectors.minBy(Comparator.naturalOrder())));\n    }\n}",
+    "options": [
+      "Optional[7]",
+      "2",
+      "[2]",
+      "Optional[2]"
+    ],
+    "answer": 3,
+    "explanation": "minBy returns an Optional because there may be no elements.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-031",
+    "question": "Which type does Collectors.summingDouble return?",
+    "options": [
+      "BigDecimal",
+      "DoubleSummaryStatistics",
+      "Double",
+      "OptionalDouble"
+    ],
+    "answer": 2,
+    "explanation": "The summing collectors return the boxed numeric type and give zero for empty input. Summary statistics come from the summarizing collectors.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-032",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(Stream.of(\"a\", \"bb\")\n            .collect(Collectors.reducing(0, String::length, Integer::sum)));\n    }\n}",
+    "options": [
+      "abb",
+      "3",
+      "Optional[3]",
+      "2"
+    ],
+    "answer": 1,
+    "explanation": "The three-argument reducing takes an identity, a mapper and an operator. The lengths 1 and 2 are added to 0.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-033",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(Stream.of(2, 5)\n            .collect(Collectors.reducing((a, b) -> a * b)));\n    }\n}",
+    "options": [
+      "Optional[10]",
+      "Optional[7]",
+      "Optional.empty",
+      "10"
+    ],
+    "answer": 0,
+    "explanation": "The single-argument reducing has no identity, so its result is wrapped in an Optional.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-034",
+    "question": "Where is Collectors.reducing most useful?",
+    "options": [
+      "As a way to make a consumed stream reusable",
+      "As a replacement for every filter operation",
+      "As the only way to sum an IntStream",
+      "As a downstream collector, for example to reduce each group of a groupingBy"
+    ],
+    "answer": 3,
+    "explanation": "For a plain stream, reduce or a primitive sum is simpler. reducing exists mainly so that reduction can be nested inside other collectors.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-035",
+    "question": "Assume Java 17. What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        var result = Stream.of(1, 2, 3, 6)\n            .collect(Collectors.teeing(\n                Collectors.summingInt(x -> x),\n                Collectors.counting(),\n                (sum, n) -> sum / n));\n        System.out.print(result);\n    }\n}",
+    "options": [
+      "12",
+      "4",
+      "3",
+      "3.0"
+    ],
+    "answer": 2,
+    "explanation": "teeing feeds every element to both collectors and merges the results. The sum 12 divided by the count 4 is integer division.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-036",
+    "question": "Which replacement for ____ prints the minimum and maximum as 1-9 using one pass?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        String r = Stream.of(5, 1, 9)\n            .collect(Collectors.teeing(\n                Collectors.minBy(Comparator.<Integer>naturalOrder()),\n                Collectors.maxBy(Comparator.<Integer>naturalOrder()),\n                ____));\n        System.out.print(r);\n    }\n}",
+    "options": [
+      "(a, b) -> b.get() + \"-\" + a.get()",
+      "(a, b) -> a + \"-\" + b",
+      "a -> a.get() + \"-\"",
+      "(a, b) -> a.get() + \"-\" + b.get()"
+    ],
+    "answer": 3,
+    "explanation": "The merger receives both results, which are Optional values here and must be unwrapped. Concatenating the Optionals would include their wrapper text.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-037",
+    "question": "What distinguishes Collectors.teeing from partitioningBy?",
+    "options": [
+      "teeing splits elements by a predicate, while partitioningBy duplicates them",
+      "teeing returns a Map, while partitioningBy returns a custom object",
+      "teeing traverses the source twice, while partitioningBy traverses it once",
+      "teeing sends every element to both collectors, while partitioningBy sends each element to one side"
+    ],
+    "answer": 3,
+    "explanation": "teeing computes two independent results over the same elements in one traversal and merges them with a function.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-038",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Collector<String, StringBuilder, String> col = Collector.of(\n            StringBuilder::new,\n            (sb, s) -> sb.insert(0, s),\n            StringBuilder::append,\n            StringBuilder::toString);\n        System.out.print(Stream.of(\"a\", \"b\", \"c\").collect(col));\n    }\n}",
+    "options": [
+      "cba",
+      "acb",
+      "c",
+      "abc"
+    ],
+    "answer": 0,
+    "explanation": "The accumulator inserts each new element at the front. On a sequential stream the combiner does not affect the result.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-039",
+    "question": "Which replacement for ____ completes a collector that gathers strings into an ArrayList and prints [a, b]?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Collector<String, List<String>, List<String>> col = Collector.of(\n            ArrayList::new,\n            List::add,\n            ____);\n        System.out.print(Stream.of(\"a\", \"b\").collect(col));\n    }\n}",
+    "options": [
+      "(left, right) -> { left.addAll(right); return left; }",
+      "(left, right) -> { left.addAll(right); }",
+      "(left, right) -> left.addAll(right)",
+      "List::addAll"
+    ],
+    "answer": 0,
+    "explanation": "The combiner is a BinaryOperator and must return a container. addAll returns a boolean, and a block without a return yields nothing.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-040",
+    "question": "What does the IDENTITY_FINISH collector characteristic indicate?",
+    "options": [
+      "The accumulation container can be used directly as the final result",
+      "The accumulator may be called concurrently on one container",
+      "The finisher must copy the container",
+      "The collector ignores the order of elements"
+    ],
+    "answer": 0,
+    "explanation": "With IDENTITY_FINISH the finishing step can be skipped. Order independence and concurrent accumulation are described by UNORDERED and CONCURRENT.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-041",
+    "question": "This collector builds a sum in an Integer container but always prints 0. What is the cause?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Collector<Integer, Integer, Integer> col = Collector.of(\n            () -> 0,\n            (acc, x) -> acc = acc + x,\n            (a, b) -> a + b);\n        System.out.print(Stream.of(1, 2).collect(col));\n    }\n}",
+    "options": [
+      "The combiner replaces the sum with zero",
+      "Integer is immutable, so reassigning the lambda parameter never changes the container",
+      "A custom collector needs an explicit finisher",
+      "The supplier is called again after accumulation"
+    ],
+    "answer": 1,
+    "explanation": "A collector accumulator must mutate the container it receives. Assigning a new value to the parameter is local to the lambda.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-042",
+    "question": "group(key, down) groups elements by key, sorting keys ascending, and applies down to each group. joined concatenates a group's items in order. What is printed?",
+    "codeLanguage": "pseudocode",
+    "codeFileName": "Pseudocode.txt",
+    "code": "print [\"ox\", \"cat\", \"an\", \"dog\"].group(length, joined)",
+    "options": [
+      "{3=catdog, 2=oxan}",
+      "{2=oxan, 3=catdog}",
+      "{2=2, 3=2}",
+      "{2=anox, 3=catdog}"
+    ],
+    "answer": 1,
+    "explanation": "Length 2 holds ox and an, and length 3 holds cat and dog. Items inside a group keep their source order.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-043",
+    "question": "toMap(key, value, merge) inserts entries in order. When the key already exists it stores merge(old, new). What is stored under 1?",
+    "codeLanguage": "pseudocode",
+    "codeFileName": "Pseudocode.txt",
+    "code": "result = [1, 4, 7].toMap(x -> x % 3, x -> x, (old, new) -> old * 10 + new)\nprint result[1]",
+    "options": [
+      "147",
+      "12",
+      "7",
+      "741"
+    ],
+    "answer": 0,
+    "explanation": "All three values have remainder 1. Merging gives 1 then 14 and then 147.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-044",
+    "question": "partition(test, count) returns how many items pass and fail a test. What is printed as passed,failed?",
+    "codeLanguage": "pseudocode",
+    "codeFileName": "Pseudocode.txt",
+    "code": "items = [10, 15, 20, 25, 30]\nr = items.partition(x -> x > 18, count)\nprint r.passed, r.failed",
+    "options": [
+      "5,0",
+      "3,2",
+      "4,1",
+      "2,3"
+    ],
+    "answer": 1,
+    "explanation": "The values 20, 25 and 30 pass, while 10 and 15 fail.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-045",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(Stream.of(\"b\", \"a\", \"b\")\n            .collect(Collectors.groupingBy(x -> x, LinkedHashMap::new, Collectors.counting()))\n            .entrySet().stream()\n            .map(e -> e.getKey() + e.getValue())\n            .collect(Collectors.joining(\"|\")));\n    }\n}",
+    "options": [
+      "b|a|b",
+      "a1|b2",
+      "b2|a1",
+      "b1|a1"
+    ],
+    "answer": 2,
+    "explanation": "The LinkedHashMap keeps first-seen order, so b precedes a. Each entry is then formatted and joined.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-046",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        record S(String city, int sale) { }\n        var result = Stream.of(new S(\"p\", 5), new S(\"q\", 2), new S(\"p\", 1))\n            .collect(Collectors.groupingBy(S::city, TreeMap::new,\n                Collectors.summingInt(S::sale)));\n        System.out.print(result);\n    }\n}",
+    "options": [
+      "{p=5, q=2}",
+      "{p=2, q=1}",
+      "{q=2, p=6}",
+      "{p=6, q=2}"
+    ],
+    "answer": 3,
+    "explanation": "The downstream collector adds the sales of each city. It does not count the records.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-047",
+    "question": "Which summary of groupingBy with a downstream collector is correct?",
+    "options": [
+      "The classifier chooses the key and the downstream collector builds that key's value",
+      "The downstream collector runs before any element is classified",
+      "The downstream collector chooses the key and the classifier builds the value",
+      "The result is always a Map whose values are lists"
+    ],
+    "answer": 0,
+    "explanation": "The value type of the map is the result type of the downstream collector, such as Long, Set, Optional or another Map.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-048",
+    "question": "A report needs, for each department, the names of employees joined by commas. Which composition is appropriate?",
+    "options": [
+      "toMap from department to name without a merge function",
+      "joining with mapping to department and then groupingBy",
+      "groupingBy department with mapping to name and then joining",
+      "partitioningBy name with counting"
+    ],
+    "answer": 2,
+    "explanation": "Grouping establishes the departments, mapping extracts names and joining builds each value. toMap without merging would fail on repeated departments.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-049",
+    "question": "Why does this program fail to compile?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Map<Boolean, List<Integer>> m = Stream.of(1, 2)\n            .collect(Collectors.partitioningBy(x -> x % 2));\n    }\n}",
+    "options": [
+      "The stream must be converted with boxed first",
+      "A Map cannot have Boolean keys",
+      "The partitioningBy argument must be a predicate that returns boolean",
+      "partitioningBy requires a downstream collector"
+    ],
+    "answer": 2,
+    "explanation": "The expression x % 2 is an int. Use a comparison such as x % 2 == 0.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-050",
+    "question": "What happens when this program is compiled and run with Java 17?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        List<Integer> r = IntStream.of(1, 2)\n            .collect(Collectors.toList());\n        System.out.print(r);\n    }\n}",
+    "options": [
+      "It prints a memory address",
+      "It throws ClassCastException",
+      "It prints [1, 2]",
+      "It fails to compile"
+    ],
+    "answer": 3,
+    "explanation": "IntStream.collect takes three functions, not a Collector. Call boxed first.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-051",
+    "question": "Which replacement for ____ prints [1, 2] using the three-argument collect on an IntStream?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        List<Integer> r = IntStream.of(1, 2)\n            .collect(____);\n        System.out.print(r);\n    }\n}",
+    "options": [
+      "ArrayList::new, ArrayList::addAll, ArrayList::add",
+      "ArrayList::new, ArrayList::add, ArrayList::addAll",
+      "Collectors.toList()",
+      "ArrayList::add, ArrayList::new, ArrayList::addAll"
+    ],
+    "answer": 1,
+    "explanation": "The arguments are a supplier, an accumulator for one element and a combiner for two containers.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-052",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        StringBuilder r = Stream.of(\"x\", \"y\")\n            .collect(StringBuilder::new, StringBuilder::append, StringBuilder::append);\n        System.out.print(r.reverse());\n    }\n}",
+    "options": [
+      "It fails to compile",
+      "x",
+      "xy",
+      "yx"
+    ],
+    "answer": 3,
+    "explanation": "collect builds xy in a mutable StringBuilder, which is then reversed.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-053",
+    "question": "What is an advantage of composing collectors over running separate pipelines for count and sum?",
+    "options": [
+      "The work is always run in parallel",
+      "The source becomes sorted automatically",
+      "The elements can be processed in one traversal of a single-use stream",
+      "The stream can be consumed again afterwards"
+    ],
+    "answer": 2,
+    "explanation": "Collectors such as teeing and summarizingInt gather several results at once, which matters when the source cannot be traversed twice.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-054",
+    "question": "Which collector produces a Set with no guarantee about iteration order?",
+    "options": [
+      "Collectors.toSet()",
+      "Collectors.toCollection(LinkedHashSet::new)",
+      "Collectors.joining()",
+      "Collectors.toList()"
+    ],
+    "answer": 0,
+    "explanation": "toSet promises neither a particular implementation nor an order. A LinkedHashSet or TreeSet gives a defined order.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-055",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\nimport java.util.function.*;\n\nclass Example {\n    public static void main(String[] args) {\n        var result = Stream.of(\"a\", \"b\")\n            .collect(Collectors.toMap(Function.identity(), s -> s.charAt(0) - 'a', Integer::sum, TreeMap::new));\n        System.out.print(result);\n    }\n}",
+    "options": [
+      "{a=0, b=1}",
+      "{a=97, b=98}",
+      "{a=a, b=b}",
+      "{0=a, 1=b}"
+    ],
+    "answer": 0,
+    "explanation": "Function.identity makes each element its own key. The value is the difference between two char codes, which is an int offset from a.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-056",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(Stream.of(\"b\", \"a\")\n            .collect(Collectors.toCollection(TreeSet::new))\n            .first());\n    }\n}",
+    "options": [
+      "b",
+      "[b, a]",
+      "[a, b]",
+      "a"
+    ],
+    "answer": 3,
+    "explanation": "toCollection returns the concrete TreeSet type, so its first method is available and yields the smallest element.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-057",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(Stream.of(1, 2, 3)\n            .collect(Collectors.mapping(x -> x * x, Collectors.summingInt(x -> x))));\n    }\n}",
+    "options": [
+      "149",
+      "36",
+      "14",
+      "6"
+    ],
+    "answer": 2,
+    "explanation": "mapping squares each element before summingInt adds the values 1, 4 and 9.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-058",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        var m = Stream.of(\"aa\", \"b\", \"cc\")\n            .collect(Collectors.partitioningBy(s -> s.length() == 2, Collectors.counting()));\n        System.out.print(m.get(true) + m.get(false));\n    }\n}",
+    "options": [
+      "It fails to compile",
+      "12",
+      "3",
+      "21"
+    ],
+    "answer": 2,
+    "explanation": "The two counts are Long values, 2 and 1. The plus operator unboxes them and adds numerically.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-059",
+    "question": "Why might toUnmodifiableMap be chosen over toMap?",
+    "options": [
+      "The caller needs duplicate keys to be merged silently by default",
+      "The caller needs a result that rejects later modification",
+      "The caller needs keys kept in sorted order",
+      "The caller needs to store null values"
+    ],
+    "answer": 1,
+    "explanation": "toUnmodifiableMap returns a map that cannot be changed. It rejects null keys and values, and duplicates still require a merge function.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-collectors-and-downstream-collectors-060",
+    "question": "group(key, count) returns the number of items per key. keepGroups(p) keeps only keys whose count passes p, listing them in ascending order. What is printed?",
+    "codeLanguage": "pseudocode",
+    "codeFileName": "Pseudocode.txt",
+    "code": "print [5, 1, 5, 3, 1, 5].group(x -> x, count).keepGroups(n -> n > 1)",
+    "options": [
+      "[1, 5]",
+      "[1, 3, 5]",
+      "[3]",
+      "[5, 1, 5, 1, 5]"
+    ],
+    "answer": 0,
+    "explanation": "The value 5 occurs three times and 1 twice, while 3 occurs once and is dropped.",
+    "subtopic": "Collectors and downstream collectors"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-001",
+    "question": "Which call creates a parallel stream directly from a Collection?",
+    "options": [
+      "collection.concurrentStream()",
+      "collection.stream().fork()",
+      "Collections.parallel(collection)",
+      "collection.parallelStream()"
+    ],
+    "answer": 3,
+    "explanation": "Collection declares parallelStream(). An existing stream can also be switched with parallel(). The other names do not exist in the API.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-002",
+    "question": "Which thread pool runs parallel stream tasks by default?",
+    "options": [
+      "A pool created by each source collection",
+      "A dedicated single-thread executor",
+      "The common ForkJoinPool",
+      "A new cached thread pool per terminal operation"
+    ],
+    "answer": 2,
+    "explanation": "Parallel streams use ForkJoinPool.commonPool(), which is shared across the whole JVM. The calling thread also takes part in the work.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-003",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        var s = List.of(1, 2).parallelStream();\n        System.out.print(s.isParallel() + \" \");\n        System.out.print(s.sequential().isParallel());\n    }\n}",
+    "options": [
+      "true true",
+      "false true",
+      "false false",
+      "true false"
+    ],
+    "answer": 3,
+    "explanation": "parallelStream yields a parallel pipeline here, and sequential() switches its mode before any terminal operation.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-004",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        var s = IntStream.range(0, 10)\n            .parallel()\n            .filter(x -> x > 2)\n            .sequential()\n            .map(x -> x * 2);\n        System.out.print(s.isParallel());\n    }\n}",
+    "options": [
+      "It fails to compile",
+      "false",
+      "true",
+      "It throws IllegalStateException"
+    ],
+    "answer": 1,
+    "explanation": "The mode is a property of the whole pipeline, not of a segment. The last parallel() or sequential() call before the terminal operation wins.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-005",
+    "question": "A pipeline calls filter in one mode and then calls parallel() before map. How is it executed?",
+    "options": [
+      "The entire pipeline runs in parallel",
+      "It runs sequentially because the mode cannot change",
+      "Only filter runs in parallel",
+      "Only map and later stages run in parallel"
+    ],
+    "answer": 0,
+    "explanation": "A stream pipeline has a single execution mode decided when the terminal operation starts. Individual stages cannot have different modes.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-006",
+    "question": "What does parallel execution of a stream conceptually do with the source?",
+    "options": [
+      "It locks it so that threads process elements one at a time",
+      "It copies it once per thread and keeps the fastest result",
+      "It splits it into parts, processes them as tasks and combines the partial results",
+      "It assigns a new thread to every element"
+    ],
+    "answer": 2,
+    "explanation": "A Spliterator divides the data, fork/join tasks process the chunks and the terminal operation merges their results.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-007",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        List.of(1, 2, 3, 4, 5)\n            .parallelStream()\n            .forEachOrdered(System.out::print);\n    }\n}",
+    "options": [
+      "54321",
+      "It fails to compile",
+      "The five digits in an unpredictable order",
+      "12345"
+    ],
+    "answer": 3,
+    "explanation": "forEachOrdered respects the encounter order of the source even in parallel.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-008",
+    "question": "A List of 1000 numbers is printed with parallelStream().forEach. What is guaranteed about the output?",
+    "options": [
+      "The elements appear in list order",
+      "The elements appear in reverse order",
+      "Some elements may be skipped under load",
+      "Every element is processed once, but no order is guaranteed"
+    ],
+    "answer": 3,
+    "explanation": "forEach is explicitly nondeterministic in order for parallel streams. It may sometimes look ordered, which is not a guarantee.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-009",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        List<Integer> r = IntStream.range(0, 6)\n            .parallel()\n            .map(x -> x * x)\n            .boxed()\n            .collect(Collectors.toList());\n        System.out.print(r);\n    }\n}",
+    "options": [
+      "A permutation of the squares that changes between runs",
+      "[0, 1, 4, 9, 16, 25]",
+      "[25, 16, 9, 4, 1, 0]",
+      "It throws ConcurrentModificationException"
+    ],
+    "answer": 1,
+    "explanation": "collect with an ordered source and a non-concurrent collector merges partial results in encounter order.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-010",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(List.of(\"a\", \"b\", \"c\", \"d\")\n            .parallelStream()\n            .map(String::toUpperCase)\n            .collect(Collectors.joining()));\n    }\n}",
+    "options": [
+      "DCBA",
+      "A random arrangement of the four letters",
+      "ABCD",
+      "abcd"
+    ],
+    "answer": 2,
+    "explanation": "joining preserves encounter order because partial strings are combined left to right.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-011",
+    "question": "How do findFirst and findAny differ on a parallel stream?",
+    "options": [
+      "findFirst respects encounter order, while findAny may return any matching element",
+      "They are identical for every parallel stream",
+      "findAny always returns the last element, while findFirst returns the first",
+      "findFirst is intermediate, while findAny is terminal"
+    ],
+    "answer": 0,
+    "explanation": "findAny gives the implementation freedom to return whichever element is found first in time, which reduces coordination.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-012",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(IntStream.range(1, 1000)\n            .parallel()\n            .filter(x -> x % 100 == 0)\n            .findFirst()\n            .getAsInt());\n    }\n}",
+    "options": [
+      "Any multiple of 100 below 1000",
+      "100",
+      "900",
+      "1000"
+    ],
+    "answer": 1,
+    "explanation": "findFirst returns the first match in encounter order regardless of which thread finishes first.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-013",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(List.of(3, 1, 2)\n            .parallelStream()\n            .sorted()\n            .map(String::valueOf)\n            .collect(Collectors.joining()));\n    }\n}",
+    "options": [
+      "321",
+      "312",
+      "123",
+      "An unpredictable permutation"
+    ],
+    "answer": 2,
+    "explanation": "sorted establishes an encounter order, which joining preserves in parallel.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-014",
+    "question": "Which replacement for ____ is guaranteed to print 123?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        Stream.of(3, 1, 2)\n              .parallel()\n              .sorted()\n              ____(System.out::print);\n    }\n}",
+    "options": [
+      ".map",
+      ".forEachOrdered",
+      ".forEach",
+      ".peek"
+    ],
+    "answer": 1,
+    "explanation": "Only forEachOrdered guarantees that the action follows the sorted order. forEach may run in any order, and peek and map are not terminal.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-015",
+    "question": "Why can calling unordered() improve a parallel pipeline that uses limit()?",
+    "options": [
+      "It shuffles the data to balance the threads",
+      "It removes duplicates before limit runs",
+      "It turns limit into a terminal operation",
+      "Any elements may then be chosen, so less coordination is needed to find the first ones"
+    ],
+    "answer": 3,
+    "explanation": "On an ordered parallel stream, limit must return the first elements in encounter order. Dropping that constraint can reduce buffering and waiting. It does not actively shuffle.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-016",
+    "question": "What effect does an encounter order have on distinct() in a parallel stream?",
+    "options": [
+      "It causes distinct to keep the last occurrence",
+      "It lets distinct run without storing any state",
+      "Keeping the first occurrence in order adds coordination cost",
+      "It makes distinct unnecessary"
+    ],
+    "answer": 2,
+    "explanation": "Stable distinct on ordered parallel streams is expensive. If order is irrelevant, unordered() can help.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-017",
+    "question": "Which requirement applies to the accumulator of a parallel reduce?",
+    "options": [
+      "It must record the order of calls in shared state",
+      "It must be associative, non-interfering and stateless",
+      "It must be commutative but need not be associative",
+      "It must be synchronized on the source"
+    ],
+    "answer": 1,
+    "explanation": "Partial results are grouped differently from run to run or machine to machine, so only associative, side-effect-free functions give reliable answers.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-018",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(IntStream.rangeClosed(1, 100)\n            .parallel()\n            .sum());\n    }\n}",
+    "options": [
+      "5050",
+      "100",
+      "A value that differs between runs",
+      "4950"
+    ],
+    "answer": 0,
+    "explanation": "Addition is associative and the built-in sum combines partial totals correctly.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-019",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(Stream.of(\"a\", \"b\", \"c\", \"d\")\n            .parallel()\n            .reduce(\"\", String::concat));\n    }\n}",
+    "options": [
+      "abcd",
+      "It throws ConcurrentModificationException",
+      "A random permutation of abcd",
+      "dcba"
+    ],
+    "answer": 0,
+    "explanation": "Concatenation is associative though not commutative. Encounter order is preserved, and the empty string is a true identity.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-020",
+    "question": "Why is parallel().reduce(10, Integer::sum) unreliable for adding numbers to a base of 10?",
+    "options": [
+      "reduce ignores the identity in parallel",
+      "Integer::sum is not associative",
+      "The identity is applied only to the last element",
+      "The identity may be applied to several partial reductions, adding 10 more than once"
+    ],
+    "answer": 3,
+    "explanation": "An identity must satisfy op(identity, x) == x. Add the base once after reducing from 0.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-021",
+    "question": "A parallel reduction computes each chunk as identity plus its elements, then adds the chunk results. What is printed?",
+    "codeLanguage": "pseudocode",
+    "codeFileName": "Pseudocode.txt",
+    "code": "identity = 5\nchunks = [[1, 2], [3], [4]]\npartial = for each chunk: identity + sum(chunk)\nprint sum(partial)",
+    "options": [
+      "20",
+      "25",
+      "10",
+      "15"
+    ],
+    "answer": 1,
+    "explanation": "The partial results are 8, 8 and 9, giving 25. The non-neutral value 5 was counted once per chunk.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-022",
+    "question": "A reduction uses subtraction. Sequentially it folds left to right. The parallel version computes (a - b) and (c - d) and then subtracts the second from the first. What is printed as sequential,parallel?",
+    "codeLanguage": "pseudocode",
+    "codeFileName": "Pseudocode.txt",
+    "code": "a = 20, b = 5, c = 4, d = 1\nprint ((a - b) - c) - d, (a - b) - (c - d)",
+    "options": [
+      "10,10",
+      "12,10",
+      "12,12",
+      "10,12"
+    ],
+    "answer": 3,
+    "explanation": "Left folding gives 15, 11, 10. The split version gives 15 - 3 = 12. Subtraction is not associative.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-023",
+    "question": "Which operation is safe to use as a parallel reduction?",
+    "options": [
+      "The average of two values, (a + b) / 2",
+      "Subtraction of int values",
+      "Math::max over int values",
+      "Integer division"
+    ],
+    "answer": 2,
+    "explanation": "max is associative. Subtraction, division and pairwise averaging give different results when regrouped.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-024",
+    "question": "In the three-argument reduce, what relationship must the combiner have with the accumulator?",
+    "options": [
+      "The combiner must run before the accumulator",
+      "Combining a partial result with an accumulation from the identity must match accumulating directly",
+      "The combiner must ignore its second argument",
+      "The combiner must be the same method reference as the accumulator"
+    ],
+    "answer": 1,
+    "explanation": "This compatibility rule makes split computation equivalent to sequential computation. The two functions often differ in their parameter types.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-025",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(Stream.of(\"aa\", \"b\", \"ccc\")\n            .parallel()\n            .reduce(0, (n, s) -> n + s.length(), Integer::sum));\n    }\n}",
+    "options": [
+      "3",
+      "aabccc",
+      "6",
+      "It varies between runs"
+    ],
+    "answer": 2,
+    "explanation": "The accumulator adds lengths within a part and the combiner adds the partial totals. Both satisfy the reduce contract.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-026",
+    "question": "A parallel stream uses reduce with a single new StringBuilder as identity and an accumulator that appends to it. What is wrong?",
+    "options": [
+      "reduce copies the builder for each thread too often",
+      "The result is always empty",
+      "The one mutable identity object is shared and mutated by several tasks",
+      "StringBuilder cannot be used in a lambda"
+    ],
+    "answer": 2,
+    "explanation": "reduce expects immutable-style value reduction. Use collect with a supplier, which creates a separate container per task, or joining.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-027",
+    "question": "Which replacement for ____ safely gathers the values and prints 1000?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        List<Integer> r = IntStream.range(0, 1000)\n            .parallel()\n            .boxed()\n            ____;\n        System.out.print(r.size());\n    }\n}",
+    "options": [
+      ".collect(Collectors.toList())",
+      ".collect(Collectors.counting())",
+      ".distinct().limit(10).collect(Collectors.toList())",
+      ".reduce(new ArrayList<>(), (l, x) -> l, (a, b) -> a)"
+    ],
+    "answer": 0,
+    "explanation": "collect gives each task its own container and merges them safely. The alternatives lose elements or return a different type.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-028",
+    "question": "What is the risk of calling add on a plain ArrayList from parallelStream().forEach?",
+    "options": [
+      "Elements may be lost or an exception thrown because ArrayList is not thread-safe",
+      "The stream silently becomes sequential",
+      "Only duplicate elements are dropped",
+      "The code cannot compile"
+    ],
+    "answer": 0,
+    "explanation": "Concurrent structural modification is a data race. Failures are intermittent, which makes them hard to reproduce. Use collect.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-029",
+    "question": "The counter below may print less than 100000. Why?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        int[] count = {0};\n        IntStream.range(0, 100_000)\n                 .parallel()\n                 .forEach(x -> count[0]++);\n        System.out.print(count[0]);\n    }\n}",
+    "options": [
+      "The increment is not atomic, so concurrent updates can be lost",
+      "Arrays cannot be modified in lambdas",
+      "forEach processes only one chunk",
+      "range skips values in parallel"
+    ],
+    "answer": 0,
+    "explanation": "count[0]++ is a read, an add and a write. Threads can overwrite each other. Use count() or an atomic type.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-030",
+    "question": "Which replacement for ____ makes the program reliably print 1000000?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\n\nclass Example {\n    public static void main(String[] args) {\n        AtomicInteger n = new AtomicInteger();\n        IntStream.range(0, 1_000_000)\n                 .parallel()\n                 .forEach(x -> ____);\n        System.out.print(n.get());\n    }\n}",
+    "options": [
+      "n.set(n.get() + 1)",
+      "n.set(x)",
+      "n.lazySet(n.get() + 1)",
+      "n.incrementAndGet()"
+    ],
+    "answer": 3,
+    "explanation": "incrementAndGet performs the update atomically. A separate get followed by set can lose updates.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-031",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        List<Integer> r = Collections.synchronizedList(new ArrayList<>());\n        IntStream.range(0, 100).parallel().forEach(r::add);\n        System.out.print(r.size());\n    }\n}",
+    "options": [
+      "100",
+      "0",
+      "It throws ConcurrentModificationException",
+      "A number below 100 that varies"
+    ],
+    "answer": 0,
+    "explanation": "The synchronized wrapper makes each add safe, so none are lost. The order of the elements is still unpredictable.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-032",
+    "question": "Which is the main drawback of fixing a parallel accumulation by synchronizing inside forEach?",
+    "options": [
+      "It makes the stream reusable",
+      "Contention can serialize the work and cancel the benefit of parallelism",
+      "It prevents the JVM from starting",
+      "It restores encounter order automatically but changes values"
+    ],
+    "answer": 1,
+    "explanation": "Locking removes the data race but forces threads to wait. A collector avoids shared state altogether.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-033",
+    "question": "What does a stateful lambda, such as a map that depends on a shared counter, cause in a parallel stream?",
+    "options": [
+      "A compile-time error",
+      "An automatic switch to sequential mode",
+      "An IllegalStateException every time",
+      "Results that may differ between runs"
+    ],
+    "answer": 3,
+    "explanation": "The order in which elements reach the lambda is not fixed, so results depending on shared state are nondeterministic, even when the state is thread-safe.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-034",
+    "question": "Which source generally splits best for parallel processing?",
+    "options": [
+      "An int array",
+      "A LinkedList",
+      "Lines read sequentially from a reader",
+      "A stream from Stream.iterate"
+    ],
+    "answer": 0,
+    "explanation": "Arrays know their size and split at the midpoint with good memory locality. The other sources must be walked sequentially.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-035",
+    "question": "Why is an ArrayList usually a better parallel source than a LinkedList?",
+    "options": [
+      "It can be split by index into balanced ranges cheaply",
+      "It stores elements in sorted order",
+      "It has a separate thread pool",
+      "It is thread-safe for writes"
+    ],
+    "answer": 0,
+    "explanation": "Random access allows efficient splitting. A LinkedList has to traverse nodes to divide its contents.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-036",
+    "question": "Which workload is the best candidate for a parallel stream?",
+    "options": [
+      "Five strings that each need to be upper-cased",
+      "A sequential chain where each value depends on the previous one",
+      "A large array with an expensive, independent CPU computation per element",
+      "Many elements that all update one synchronized object"
+    ],
+    "answer": 2,
+    "explanation": "Parallelism pays off when there is enough work to cover splitting and merging costs and the elements are independent.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-037",
+    "question": "Why can a parallel stream be slower than a sequential one for a small data set?",
+    "options": [
+      "Parallel streams always run on a slower processor",
+      "Splitting, scheduling and merging overhead can exceed the useful work",
+      "The JIT compiler is disabled for them",
+      "Each element is processed several times"
+    ],
+    "answer": 1,
+    "explanation": "Coordination has a fixed cost. Measure before switching.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-038",
+    "question": "Why is summing with IntStream often preferable to Stream<Integer> in a parallel computation?",
+    "options": [
+      "It uses a different, faster pool",
+      "It guarantees encounter-order execution",
+      "It prevents integer overflow",
+      "It avoids unboxing costs and follows pointers less"
+    ],
+    "answer": 3,
+    "explanation": "Primitive data is compact and needs no boxing. Overflow rules are the same as for int arithmetic.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-039",
+    "question": "What is the main danger of making blocking network calls in a parallel stream?",
+    "options": [
+      "They force the source to be copied to disk",
+      "They are always executed twice",
+      "They make the compiler reject the pipeline",
+      "They can occupy common pool workers and delay unrelated tasks in the same JVM"
+    ],
+    "answer": 3,
+    "explanation": "The common pool is sized for CPU-bound work and shared. An explicit executor is usually better for blocking I/O.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-040",
+    "question": "Which statement summarizes when to use parallel streams?",
+    "options": [
+      "Use them whenever order matters most",
+      "Use them to make unsafe code thread-safe",
+      "Use them for every collection with more than ten elements",
+      "Use them when measurement shows a benefit and the functions are safe to run concurrently"
+    ],
+    "answer": 3,
+    "explanation": "Parallelism is an optimization with costs. It does not fix thread-safety problems.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-041",
+    "question": "In a simple cost model, sequential time is n * q and parallel time is n * q / p + overhead. All values are time units. What is printed?",
+    "codeLanguage": "pseudocode",
+    "codeFileName": "Pseudocode.txt",
+    "code": "n = 1000, q = 2, p = 4, overhead = 700\nseq = n * q\npar = n * q / p + overhead\nprint seq, par",
+    "options": [
+      "2000, 1200",
+      "2000, 500",
+      "2000, 700",
+      "1000, 950"
+    ],
+    "answer": 0,
+    "explanation": "The parallel time is 500 plus 700. Overhead reduces the speed-up well below four.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-042",
+    "question": "Using the model parallel = work / p + overhead, for which of the listed work values is parallel strictly faster than sequential = work?",
+    "codeLanguage": "pseudocode",
+    "codeFileName": "Pseudocode.txt",
+    "code": "p = 2, overhead = 100\ncandidates = [50, 100, 200, 400]\nprint every w where w / p + overhead < w",
+    "options": [
+      "[400]",
+      "[50, 100]",
+      "[200, 400]",
+      "[100, 200, 400]"
+    ],
+    "answer": 0,
+    "explanation": "The inequality needs w above 200. At exactly 200 both times are equal.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-043",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\n\nclass Example {\n    public static void main(String[] args) {\n        var m = Stream.of(\"a\", \"bb\", \"cc\")\n            .parallel()\n            .collect(Collectors.groupingByConcurrent(String::length, Collectors.counting()));\n        System.out.print(m.get(1) + \" \" + m.get(2));\n    }\n}",
+    "options": [
+      "2 1",
+      "1 1",
+      "1 2",
+      "It varies between runs"
+    ],
+    "answer": 2,
+    "explanation": "Concurrent grouping changes how results are accumulated, not how many elements belong to each key.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-044",
+    "question": "How does groupingByConcurrent differ from groupingBy in an unordered or parallel setting?",
+    "options": [
+      "It always preserves encounter order within groups",
+      "It sorts the keys",
+      "It can accumulate into one shared concurrent map instead of merging many maps",
+      "It can be used only on sequential streams"
+    ],
+    "answer": 2,
+    "explanation": "A concurrent collector may insert from several threads into a ConcurrentMap. The order of elements within a group is then not guaranteed.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-045",
+    "question": "Which replacement for ____ returns a ConcurrentMap and prints 2?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\n\nclass Example {\n    public static void main(String[] args) {\n        ConcurrentMap<String, Integer> m = Stream.of(\"a\", \"bb\")\n            .parallel()\n            .collect(____);\n        System.out.print(m.size());\n    }\n}",
+    "options": [
+      "Collectors.toUnmodifiableMap(s -> s, String::length)",
+      "Collectors.toMap(s -> s, String::length)",
+      "Collectors.toConcurrentMap(s -> s, String::length)",
+      "Collectors.groupingBy(String::length)"
+    ],
+    "answer": 2,
+    "explanation": "Only toConcurrentMap here is declared to produce a ConcurrentMap.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-046",
+    "question": "Which pair of collector characteristics relates to performing a concurrent reduction?",
+    "options": [
+      "IDENTITY_FINISH, together with a sorted stream",
+      "CONCURRENT, together with an unordered stream or UNORDERED collector",
+      "UNORDERED alone, with any container",
+      "IDENTITY_FINISH, together with a sequential stream"
+    ],
+    "answer": 1,
+    "explanation": "The library performs concurrent reduction only when the collector is CONCURRENT and ordering does not have to be preserved.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-047",
+    "question": "What happens when this program is compiled and run with Java 17?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        IntStream.range(0, 100)\n                 .parallel()\n                 .map(x -> 10 / (x - x))\n                 .sum();\n        System.out.print(\"done\");\n    }\n}",
+    "options": [
+      "An ArithmeticException reaches the caller and done is not printed",
+      "Failed elements are skipped and done is printed",
+      "It prints done",
+      "The program never terminates"
+    ],
+    "answer": 0,
+    "explanation": "An exception thrown in a worker task is propagated to the thread that invoked the terminal operation.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-048",
+    "question": "What happens when this program is compiled and run with Java 17?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        var s = Stream.of(1, 2).parallel();\n        s.count();\n        s.count();\n        System.out.print(\"ok\");\n    }\n}",
+    "options": [
+      "It prints ok",
+      "It fails to compile",
+      "It prints ok twice",
+      "It throws IllegalStateException"
+    ],
+    "answer": 3,
+    "explanation": "Parallel streams are single-use just like sequential ones.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-049",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(Stream.of(1, 2)\n            .peek(x -> { })\n            .parallel()\n            .map(x -> x * 10)\n            .reduce(0, Integer::sum));\n    }\n}",
+    "options": [
+      "It varies between runs",
+      "0",
+      "30",
+      "3"
+    ],
+    "answer": 2,
+    "explanation": "The values 10 and 20 are added with a true identity, so splitting does not change the result.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-050",
+    "question": "Which statement about the threads running a parallel stream action is correct?",
+    "options": [
+      "The invoking thread never executes any element",
+      "Exactly two threads are always used",
+      "Each element is guaranteed a different thread",
+      "The invoking thread may execute some elements along with common pool workers"
+    ],
+    "answer": 3,
+    "explanation": "The calling thread participates in the fork/join computation. Thread assignment is otherwise unspecified.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-051",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(IntStream.range(0, 50)\n            .parallel()\n            .filter(x -> x % 2 == 0)\n            .count());\n    }\n}",
+    "options": [
+      "24",
+      "25",
+      "50",
+      "It varies between runs"
+    ],
+    "answer": 1,
+    "explanation": "Counting is a safe reduction. The even numbers from 0 to 48 number 25.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-052",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(IntStream.range(0, 20)\n            .parallel()\n            .anyMatch(x -> x == 7));\n    }\n}",
+    "options": [
+      "false",
+      "true",
+      "It varies between runs",
+      "7"
+    ],
+    "answer": 1,
+    "explanation": "anyMatch is true if any element matches, regardless of which thread finds it.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-053",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        int[] a = IntStream.range(0, 5).parallel().map(x -> 5 - x).sorted().toArray();\n        System.out.print(Arrays.toString(a));\n    }\n}",
+    "options": [
+      "An unpredictable permutation",
+      "[0, 1, 2, 3, 4]",
+      "[1, 2, 3, 4, 5]",
+      "[5, 4, 3, 2, 1]"
+    ],
+    "answer": 2,
+    "explanation": "map produces 5 down to 1, and sorted reorders them ascending. toArray keeps that order.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-054",
+    "question": "On Linux with Java 17, what does this command do, given that Example.class uses parallel streams?",
+    "codeLanguage": "bash",
+    "codeFileName": "commands.sh",
+    "code": "java -Djava.util.concurrent.ForkJoinPool.common.parallelism=3 Example",
+    "options": [
+      "Splits every source into exactly 3 elements",
+      "Sets the target parallelism of the common pool to 3",
+      "Limits the whole JVM to exactly 3 threads",
+      "Converts all sequential streams to parallel streams"
+    ],
+    "answer": 1,
+    "explanation": "The system property configures the common pool. The calling thread can also work, and the JVM has other threads of its own.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-055",
+    "question": "On Linux, a developer wants the common pool parallelism of 2 to apply to Example. Why does this command not do it?",
+    "codeLanguage": "bash",
+    "codeFileName": "commands.sh",
+    "code": "java Example -Djava.util.concurrent.ForkJoinPool.common.parallelism=2",
+    "options": [
+      "The option follows the class name, so it is passed to main as an argument",
+      "The value 2 is below the minimum allowed",
+      "System properties can be set only in a manifest",
+      "The property must begin with two dashes"
+    ],
+    "answer": 0,
+    "explanation": "JVM options must come before the main class. Everything after it goes into the args array.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-056",
+    "question": "Why is it risky to assume that the common pool has the same parallelism on every machine?",
+    "options": [
+      "It equals the number of elements in each stream",
+      "Its default depends on the available processors",
+      "It is chosen at compile time by javac",
+      "It is always one on servers"
+    ],
+    "answer": 1,
+    "explanation": "The default is normally one less than the number of available processors, with a minimum of one, and can be overridden by a system property.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-057",
+    "question": "Which change usually gives better performance for range generation before parallel processing?",
+    "options": [
+      "Add sorted() before the computation",
+      "Use IntStream.range instead of Stream.iterate with limit",
+      "Copy the values into a LinkedList first",
+      "Use Stream.iterate with limit instead of IntStream.range"
+    ],
+    "answer": 1,
+    "explanation": "range has a known size and splits evenly. iterate must produce each value from the previous one.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-058",
+    "question": "What happens to the benefit of parallelism when a pipeline has a large sequential bottleneck, such as a globally locked method in map?",
+    "options": [
+      "The speed-up is limited because tasks wait for one another",
+      "The lock is ignored inside stream tasks",
+      "The speed-up grows with each extra thread",
+      "The pipeline produces fewer elements"
+    ],
+    "answer": 0,
+    "explanation": "Serialized sections bound the achievable speed-up, and contention adds overhead.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-059",
+    "question": "What is the output?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        System.out.print(Stream.of(4, 8, 15)\n            .parallel()\n            .reduce(Integer.MIN_VALUE, Math::max));\n    }\n}",
+    "options": [
+      "4",
+      "-2147483648",
+      "15",
+      "It varies between runs"
+    ],
+    "answer": 2,
+    "explanation": "max is associative and Integer.MIN_VALUE is its identity for int values, so the result does not depend on splitting.",
+    "subtopic": "Parallel streams and their trade-offs"
+  },
+  {
+    "id": "java-streams-api-parallel-streams-and-their-trade-offs-060",
+    "question": "Which replacement for ____ makes the program switch a sequential list stream to parallel and print true?",
+    "codeLanguage": "java",
+    "codeFileName": "Example.java",
+    "code": "import java.util.*;\nimport java.util.stream.*;\n\nclass Example {\n    public static void main(String[] args) {\n        var s = List.of(1, 2, 3).stream()\n            ____;\n        System.out.print(s.isParallel());\n    }\n}",
+    "options": [
+      ".sequential()",
+      ".unordered()",
+      ".onClose(() -> { })",
+      ".parallel()"
+    ],
+    "answer": 3,
+    "explanation": "Only parallel() changes the execution mode to parallel. unordered() removes the ordering constraint but does not add concurrency.",
+    "subtopic": "Parallel streams and their trade-offs"
   }
 ]
