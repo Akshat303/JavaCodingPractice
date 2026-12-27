@@ -1,8 +1,8 @@
 # Java Basics Quick Memorise
 
-12 topics. Green boxes help you remember; amber boxes warn you about interview traps.
+## 12 topics. Green boxes help you remember; amber boxes warn you about interview traps.
 
-[Intro]  [JDK/JVM]  [Structure]  [Variables]  [Casting]  [Operators]   [Control flow]  [Arrays]  [Methods]  [Constructors]  [Static]  [Keywords] 
+- **Intro**  - **JDK/JVM**  - **Structure**  - **Variables**  - **Casting**  - **Operators**  - **Control flow**  - **Arrays**  - **Methods**  - **Constructors**  - **Static**   - **Keywords**
 
 ## 1. Java introduction and ecosystem
 
