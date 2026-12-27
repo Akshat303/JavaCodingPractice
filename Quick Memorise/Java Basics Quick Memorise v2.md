@@ -2,7 +2,7 @@
 
 12 topics. Green boxes help you remember; amber boxes warn you about interview traps.
 
-[Intro](#intro) [JDK/JVM](#jvm) [Structure](#structure) [Variables](#types) [Casting](#cast) [Operators](#ops) [Control flow](#flow) [Arrays](#arrays) [Methods](#methods) [Constructors](#cons) [Static](#static) [Keywords](#keywords)
+[Intro]  [JDK/JVM]  [Structure]  [Variables]  [Casting]  [Operators]   [Control flow]  [Arrays]  [Methods]  [Constructors]  [Static]  [Keywords] 
 
 ## 1. Java introduction and ecosystem
 

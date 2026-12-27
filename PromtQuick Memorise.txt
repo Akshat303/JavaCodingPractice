@@ -1,0 +1,34 @@
+Make a "Quick Memorise" revision page.
+
+SUBJECT AND VERSION: [for example, Java 21]
+MY LEVEL: [beginner / intermediate]
+PURPOSE: [interview / exam]
+TOPICS (one per line):
+[write topics here]
+
+LANGUAGE: Simple English, short sentences. Explain every hard word the first time.
+
+PAGE FORMAT:
+- One mobile-friendly HTML page, with no sideways page scrolling.
+- A tree diagram at the top showing how the topics connect.
+- A button for each topic to jump to it.
+
+FOR EACH TOPIC, in this order:
+1. Plain definition in 2 lines.
+2. A real-life example to understand it.
+3. A tree or flow diagram.
+4. Key points as short bullets.
+5. A small commented code example with its output, if the topic uses code.
+6. A comparison table, only if there are things easy to confuse.
+7. A memory trick.
+8. Common interview or exam traps.
+9. 3 questions (easy, medium, tricky), with answers hidden until tapped.
+
+END OF PAGE:
+- A "last 5 minutes" summary with one line per topic.
+
+RULES:
+- Keep each topic short enough to revise in 3 minutes. Skip any item above that adds nothing.
+- Check facts, outputs and version numbers. If unsure, say so.
+- If everything will not fit on one page, make it in parts and tell me. Never drop a topic silently.
+- Always create a new page. Never edit an earlier one unless I ask.
